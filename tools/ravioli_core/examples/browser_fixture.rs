@@ -1,5 +1,5 @@
 use ravioli_core::ast::{Class, Function, Kind, AST};
-use ravioli_core::visualize::to_html;
+use ravioli_core::visualize::VisualisationBuilder;
 
 fn main() {
   let ast = vec![AST {
@@ -23,5 +23,5 @@ fn main() {
     }],
     ..AST::default()
   }];
-  print!("{}", to_html(ast, ""));
+  print!("{}", VisualisationBuilder::new().to_html(ast, ""));
 }

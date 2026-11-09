@@ -151,7 +151,7 @@ fn prepare(hierarchy: &AstHierarchy) -> Prepared<'_> {
   Prepared { nodes, ids, external, edges, geometry }
 }
 
-pub(super) fn html_data(hierarchy: &AstHierarchy) -> serde_json::Value {
+pub fn html_data(hierarchy: &AstHierarchy) -> serde_json::Value {
   let prepared = prepare(hierarchy);
   let mut nodes: Vec<_> = prepared.nodes.iter().enumerate().map(|(id, node)| {
     let g = prepared.geometry[id];
@@ -174,13 +174,8 @@ pub(super) fn html_data(hierarchy: &AstHierarchy) -> serde_json::Value {
   serde_json::json!({"nodes": indexed, "edges": edges})
 }
 
-pub(super) fn export(ast: Vec<AST>, code: &str, full: bool) -> String {
-  let ast = if full { ast } else { crate::checker::filter_references_in_scope(ast) };
-  let ast = crate::checker::add_lint_errors(ast);
-  let hierarchy = ast_to_hierarchy(&ast);
-  let graph = remove_visual_noise(ast_to_graph(ast, code));
+pub fn export(hierarchy: AstHierarchy, graph: GraphData, code: &str) -> String {
   let mut node_problems: BTreeMap<Vec<String>, Vec<String>> = BTreeMap::new();
-  let hierarchy = attach_graph_connections(hierarchy, &graph);
   for (id, entity) in &graph.nodes {
     if let Some(path) = hierarchy.paths.get(id) {
       let messages = node_problems.entry(path.to_vec()).or_default();

@@ -1,5 +1,5 @@
 use ravioli_core::ast::{AST, Class, Kind, Function};
-use ravioli_core::visualize::{to_graphml, to_html};
+use ravioli_core::visualize::{VisualisationBuilder};
 
 #[test]
 fn html_uses_graphml_geometry() {
@@ -13,8 +13,8 @@ fn html_uses_graphml_geometry() {
     }],
     ..AST::default()
   }];
-  let graphml = to_graphml(ast(), "");
-  let html = to_html(ast(), "");
+  let graphml = to_graphml(ast());
+  let html = VisualisationBuilder::new().to_html(ast(), "");
   let json = html.split("<script id=\"graph-data\" type=\"application/json\">").nth(1).unwrap()
     .split("</script>").next().unwrap();
   let data: serde_json::Value = serde_json::from_str(json).unwrap();
@@ -63,7 +63,7 @@ fn graphml_exports_hierarchy_and_problem_metadata() {
     ..AST::default()
   }];
 
-  let graphml = to_graphml(ast, "");
+  let graphml = to_graphml(ast);
   assert!(graphml.contains("<node id=\"Code::widget.cpp\""));
   assert!(graphml.contains("<node id=\"Code::Widget\""));
   assert!(graphml.contains("source=\"Code::Widget\""));
@@ -94,7 +94,7 @@ fn graphml_places_independent_nodes_at_distinct_positions() {
     kind: Kind::File { content: String::new() },
     ..AST::default()
   }).collect();
-  let graphml = to_graphml(ast, "");
+  let graphml = to_graphml(ast);
   assert!(graphml.contains("<y:Geometry x=\"0\" y=\"0\""));
   assert!(!graphml.contains("<y:Geometry x=\"0\" y=\"0\" width=\"60\" height=\"40\"/><y:NodeLabel>two.cpp"));
 }
@@ -115,6 +115,10 @@ fn nested_declaration_problem_messages_are_preserved_and_escaped() {
     }],
     ..AST::default()
   }];
-  let graphml = to_graphml(ast, "");
+  let graphml = to_graphml(ast);
   assert!(graphml.contains("bad &lt;name&gt; &amp; value"));
+}
+
+fn to_graphml(ast: Vec<AST>) -> String {
+  VisualisationBuilder::new().to_graphml(ast, "")
 }

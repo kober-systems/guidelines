@@ -1,6 +1,6 @@
 use cpp_code_analyzer::parser;
 use ravioli_core::{ast::{AST, Kind}, checker, visualize};
-use ravioli_core::visualize::{to_ascii, Connection, ConnectionType, Entity, GraphData, NodeId};
+use ravioli_core::visualize::{Connection, ConnectionType, Entity, GraphData, NodeId};
 use pretty_assertions::assert_eq;
 use std::collections::BTreeMap;
 
@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 fn html_visualization_embeds_graph_data() {
   let ast = vec![parser::parse_cpp_chunc("sample.cpp", "class Widget {};")];
 
-  let html = visualize::to_html(ast, "");
+  let html = visualize::VisualisationBuilder::new().to_html(ast, "");
 
   assert!(html.contains(r#"<script id="graph-data" type="application/json">{"edges":"#));
   assert!(html.contains("sample.cpp"));
@@ -99,7 +99,7 @@ class Derived: public AbstractInterface {
 "#;
 
   let ast = vec![parser::parse_cpp_chunc("sample.cpp", code)];
-  let output = to_ascii(ast, code);
+  let output = visualize::VisualisationBuilder::new().to_ascii(ast, code);
 
   assert!(output.contains("(C) Derived"));
   assert!(output.contains("(A) AbstractInterface"));

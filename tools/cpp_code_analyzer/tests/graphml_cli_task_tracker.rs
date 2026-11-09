@@ -12,7 +12,9 @@ fn exports_cli_task_tracker_ast_as_graphml() {
   let project = fixtures.join("cli_task_tracker");
   let ast = cli_task_tracker_ast::all_asts(&project);
 
-  let actual = visualize::to_graphml(ast, "")
+  let vis = visualize::VisualisationBuilder::new()
+    .checker(cpp_code_analyzer::checker::add_cpp_lint_errors);
+  let actual = vis.to_graphml(ast, "")
     .replace(project.to_string_lossy().as_ref(), "$FIXTURE");
   let expected = fs::read_to_string(fixtures.join("cli_task_tracker.graphml"))
     .expect("read GraphML fixture");

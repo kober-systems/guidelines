@@ -23,6 +23,9 @@ struct Args {
     /// Fix problems interactivly
     #[arg(long, default_value_t=false)]
     interactive: bool,
+    /// Keep references that are normally filtered because they are in scope
+    #[arg(long, default_value_t=false)]
+    full: bool,
 }
 
 #[derive(ValueEnum, Clone, Copy)]
@@ -49,20 +52,24 @@ fn main() -> io::Result<()> {
     use  OutputType::*;
     match args.format {
       Terminal => print_all_errors(entries, args.interactive),
-      format => println!("{}", render_visualization(format, entries).expect("non-terminal format should render")),
+      format => println!("{}", render_visualization(format, entries, args.full).expect("non-terminal format should render")),
     }
     Ok(())
 }
 
-fn render_visualization(format: OutputType, entries: Vec<AST>) -> Option<String> {
+fn render_visualization(format: OutputType, entries: Vec<AST>, full: bool) -> Option<String> {
+  let vis = visualize::VisualisationBuilder::new()
+    .checker(cpp_code_analyzer::checker::add_cpp_lint_errors)
+    .full_references(full);
+
   use OutputType::*;
   match format {
     Terminal => None,
-    Ascii => Some(visualize::to_ascii(entries, "")),
-    Svg => Some(visualize::visualize(entries, "")),
-    Dot => Some(visualize::to_graphviz(entries, "")),
-    Graphml => Some(visualize::to_graphml(entries, "")),
-    Html => Some(visualize::to_html(entries, "")),
+    Ascii => Some(vis.to_ascii(entries, "")),
+    Svg => Some(vis.to_svg(entries, "")),
+    Dot => Some(vis.to_graphviz(entries, "")),
+    Graphml => Some(vis.to_graphml(entries, "")),
+    Html => Some(vis.to_html(entries, "")),
   }
 }
 
@@ -77,7 +84,7 @@ fn print_all_errors(ast: Vec<AST>, fix_interactive: bool) {
     }
   }
 
-  let errors = ravioli_core::checker::check_global_codechunk(ast);
+  let errors = cpp_code_analyzer::checker::check_global_codechunk(ast);
 
   let writer = StandardStream::stderr(ColorChoice::Always);
   let config = codespan_reporting::term::Config::default();

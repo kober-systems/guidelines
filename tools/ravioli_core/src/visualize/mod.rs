@@ -100,21 +100,81 @@ pub struct Entity {
   pub problematic: Vec<String>,
 }
 
-pub fn to_html(ast: Vec<AST>, code: &str) -> String {
-  to_html_with_references(ast, code, false)
+/// Configures a visualization. By default, exports SVG with the standard checker
+/// and filters references resolved in scope.
+pub struct VisualisationBuilder<F = fn(Vec<AST>) -> Vec<AST>> {
+  full: bool,
+  check: F,
 }
 
-/// Render an HTML visualization without removing references that resolve in scope.
-pub fn to_html_full(ast: Vec<AST>, code: &str) -> String {
-  to_html_with_references(ast, code, true)
+impl VisualisationBuilder {
+  pub fn new() -> Self {
+    Self { full: false, check: crate::checker::add_lint_errors }
+  }
 }
 
-fn to_html_with_references(ast: Vec<AST>, code: &str, full: bool) -> String {
-  let ast = if full { ast } else { crate::checker::filter_references_in_scope(ast) };
-  let ast = crate::checker::add_lint_errors(ast);
-  let hierarchy = ast_to_hierarchy(&ast);
-  let graph = remove_visual_noise(ast_to_graph(ast, code));
-  let hierarchy = attach_graph_connections(hierarchy, &graph);
+impl<F: Fn(Vec<AST>) -> Vec<AST>> VisualisationBuilder<F> {
+  pub fn full_references(mut self, full: bool) -> Self {
+    self.full = full;
+    self
+  }
+
+  pub fn checker<G: Fn(Vec<AST>) -> Vec<AST>>(self, checker: G) -> VisualisationBuilder<G> {
+    VisualisationBuilder { full: self.full, check: checker }
+  }
+
+  pub fn to_html(&self, ast: Vec<AST>, code: &str) -> String {
+    let ast = self.filter_ast(ast);
+    let hierarchy = ast_to_hierarchy(&ast);
+    let graph = remove_visual_noise(ast_to_graph(ast, code));
+    let hierarchy = attach_graph_connections(hierarchy, &graph);
+    hierarchy_to_html(&hierarchy)
+  }
+
+  pub fn to_ascii(&self, ast: Vec<AST>, code: &str) -> String {
+    let g = self.get_graph(ast, code);
+    ascii_with_references(g, code)
+  }
+
+  pub fn to_graphml(&self, ast: Vec<AST>, code: &str) -> String {
+    let ast = self.filter_ast(ast);
+    let hierarchy = ast_to_hierarchy(&ast);
+    let graph = remove_visual_noise(ast_to_graph(ast, code));
+    let hierarchy = attach_graph_connections(hierarchy, &graph);
+    graphml_export::export(hierarchy, graph, code)
+  }
+
+  pub fn to_graphviz(&self, ast: Vec<AST>, code: &str) -> String {
+    let g = self.get_graph(ast, code);
+    to_graphviz_with_references(g)
+  }
+
+  pub fn to_svg(&self, ast: Vec<AST>, code: &str) -> String {
+    let g = self.get_graph(ast, code);
+    let mut vg = VisualGraph::new(Orientation::LeftToRight);
+    visualize_graph_data(g, &mut vg);
+
+    let mut svg = SVGWriter::new();
+    vg.do_it(false, false, true, &mut svg);
+
+    svg.finalize()
+  }
+
+  fn filter_ast(&self, ast: Vec<AST>) -> Vec<AST> {
+    (self.check)(if self.full {
+      ast
+    } else {
+      crate::checker::filter_references_in_scope(ast)
+    })
+  }
+
+  fn get_graph(&self, ast: Vec<AST>, code: &str) -> GraphData {
+    let ast = self.filter_ast(ast);
+    remove_visual_noise(ast_to_graph(ast, code))
+  }
+}
+
+fn hierarchy_to_html(hierarchy: &AstHierarchy) -> String {
   let data = serde_json::to_string(&graphml_export::html_data(&hierarchy))
     .expect("hierarchy data should always be serializable")
     .replace('<', "\\u003c")
@@ -139,28 +199,7 @@ fn replace_html_graph_data(template: &str, data: &str) -> String {
   format!("{}{}{}", &template[..start], data, &template[end..])
 }
 
-pub fn visualize(ast: Vec<AST>, code: &str) -> String {
-  let ast = crate::checker::filter_references_in_scope(ast);
-  let ast = crate::checker::add_lint_errors(ast);
-
-  let mut vg = VisualGraph::new(Orientation::LeftToRight);
-
-  let g = ast_to_graph(ast, code);
-  let g = remove_visual_noise(g);
-  visualize_graph_data(g, &mut vg);
-
-  let mut svg = SVGWriter::new();
-  vg.do_it(false, false, true, &mut svg);
-
-  svg.finalize()
-}
-
-pub fn to_ascii(ast: Vec<AST>, code: &str) -> String {
-  let ast = crate::checker::filter_references_in_scope(ast);
-  let ast = crate::checker::add_lint_errors(ast);
-  //let g = ast_to_graph(ast, code);
-  let g = remove_visual_noise(ast_to_graph(ast, code));
-
+fn ascii_with_references(g: GraphData, code: &str) -> String {
   if g.nodes.is_empty() {
     return String::new();
   }
@@ -192,12 +231,7 @@ pub fn to_ascii(ast: Vec<AST>, code: &str) -> String {
   graph.compute_layout_with_config(&config).render_string(&RenderOptions::plain())
 }
 
-pub fn to_graphviz(ast: Vec<AST>, code: &str) -> String {
-  let ast = crate::checker::filter_references_in_scope(ast);
-  let ast = crate::checker::add_lint_errors(ast);
-  let g = ast_to_graph(ast, code);
-  let g = remove_visual_noise(g);
-
+fn to_graphviz_with_references(g: GraphData) -> String {
   let mut out = "digraph Code {\n".to_string();
   out.push_str(" concentrate=True;\n");
   out.push_str(" rankdir=BT;\n\n");
@@ -252,10 +286,6 @@ pub fn to_graphviz(ast: Vec<AST>, code: &str) -> String {
 
   out.push_str("}");
   out
-}
-
-pub fn to_graphml(ast: Vec<AST>, code: &str) -> String {
-  graphml_export::export(ast, code, false)
 }
 
 fn visualize_graph_data(g: GraphData, vg: &mut VisualGraph) {
@@ -1082,7 +1112,7 @@ mod tests {
 
   #[test]
   fn html_export_embeds_its_renderer() {
-    let html = to_html(vec![], "");
+    let html = VisualisationBuilder::new().to_html(vec![], "");
 
     assert!(!html.contains("<base href=\"assets/\">"));
     assert!(html.contains("const graphData = document.getElementById(\"graph-data\")"));
