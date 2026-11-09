@@ -26,12 +26,12 @@ fn fixture() -> PathBuf {
 
 fn assert_hierarchy(actual: Value, file: &str, mut children: Vec<HierarchyNode>) {
   for child in &mut children {
-    child.add_connection("EncodedIn", [file]);
+    child.add_connection("EncodedIn", ["Code", file]);
   }
   let mut expected_children = vec![json!({
     "name": file,
     "kind": "file",
-    "value": 0,
+    "value": 1,
   })];
   expected_children.extend(serde_json::to_value(children).unwrap().as_array().unwrap().clone());
 

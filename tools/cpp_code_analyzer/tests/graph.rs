@@ -5,6 +5,16 @@ use pretty_assertions::assert_eq;
 use std::collections::BTreeMap;
 
 #[test]
+fn html_visualization_embeds_graph_data() {
+  let ast = vec![parser::parse_cpp_chunc("sample.cpp", "class Widget {};")];
+
+  let html = visualize::to_html(ast, "");
+
+  assert!(html.contains("sample.cpp"));
+  assert!(!html.contains("d3.json("));
+}
+
+#[test]
 fn node_id_preserves_a_qualified_declaration_identity() {
   let id = NodeId::new("sample.cpp:300..336:function");
 
@@ -57,17 +67,18 @@ fn graph_data_distinguishes_equal_display_names_with_qualified_ids() {
       (first.clone(), Entity { kind: "F".to_string(), name: "helper".to_string(), problematic: vec![] }),
       (second.clone(), Entity { kind: "F".to_string(), name: "helper".to_string(), problematic: vec![] }),
     ]),
-    connections: vec![Connection {
+    connections: GraphData::from_connections(vec![Connection {
       kind: ConnectionType::Usage,
       from: first.clone(),
       to: second.clone(),
       problematic: vec![],
-    }],
+    }]),
   };
 
   assert_eq!(graph.nodes.len(), 2);
-  assert_eq!(graph.connections[0].from, first);
-  assert_eq!(graph.connections[0].to, second);
+  let connection = graph.connections.values().next().unwrap();
+  assert_eq!(connection.from, first);
+  assert_eq!(connection.to, second);
 }
 
 #[test]
@@ -120,14 +131,14 @@ class Derived: public AbstractInterface {
         problematic: vec![],
       }),
     ]),
-    connections: vec![
+    connections: GraphData::from_connections(vec![
       Connection {
         kind: ConnectionType::Inheritance,
         from: NodeId::new("Derived"),
         to: NodeId::new("AbstractInterface"),
         problematic: vec![],
       },
-    ],
+    ]),
   });
 }
 
@@ -174,7 +185,7 @@ class Derived: public AbstractInterface {
         problematic: vec![],
       }),
     ]),
-    connections: vec![
+    connections: GraphData::from_connections(vec![
       Connection {
         kind: ConnectionType::Inheritance,
         from: NodeId::new("Derived"),
@@ -193,7 +204,7 @@ class Derived: public AbstractInterface {
         to: NodeId::new("my_global"),
         problematic: vec![],
       },
-    ],
+    ]),
   });
 }
 
@@ -242,7 +253,7 @@ void Derived::foo(int param) {
         problematic: vec![],
       }),
     ]),
-    connections: vec![
+    connections: GraphData::from_connections(vec![
       Connection {
         kind: ConnectionType::Inheritance,
         from: NodeId::new("Derived"),
@@ -261,7 +272,7 @@ void Derived::foo(int param) {
         to: NodeId::new("my_global"),
         problematic: vec!["It's not allowed to use global variables ('my_global'). Global variables create invisible coupling.".to_string()],
       },
-    ],
+    ]),
   });
 }
 
@@ -302,7 +313,7 @@ private:
         problematic: vec![],
       }),
     ]),
-    connections: vec![
+    connections: GraphData::from_connections(vec![
       Connection {
         kind: ConnectionType::Inheritance,
         from: NodeId::new("Derived"),
@@ -315,7 +326,7 @@ private:
         to: NodeId::new("AbstractHandler"),
         problematic: vec![],
       },
-    ],
+    ]),
   });
 }
 
@@ -372,7 +383,7 @@ class Derived: public AbstractInterface {
         problematic: vec![],
       }),
     ]),
-    connections: vec![
+    connections: GraphData::from_connections(vec![
       Connection {
         kind: ConnectionType::Usage,
         from: NodeId::new("public_function"),
@@ -397,7 +408,7 @@ class Derived: public AbstractInterface {
         to: NodeId::new("public_function"),
         problematic: vec![],
       },
-    ],
+    ]),
   });
 }
 
@@ -421,11 +432,11 @@ fn normalize_graph_ids(graph: GraphData) -> GraphData {
   let nodes = graph.nodes.into_iter()
     .map(|(id, entity)| (ids_to_names[&id].clone(), entity))
     .collect();
-  let connections = graph.connections.into_iter().map(|connection| Connection {
+  let connections = GraphData::from_connections(graph.connections.into_values().map(|connection| Connection {
     from: ids_to_names[&connection.from].clone(),
     to: ids_to_names[&connection.to].clone(),
     ..connection
-  }).collect();
+  }).collect());
 
   GraphData { nodes, connections }
 }

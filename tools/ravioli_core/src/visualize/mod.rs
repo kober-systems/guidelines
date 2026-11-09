@@ -38,23 +38,39 @@ impl std::fmt::Display for NodeId {
 #[derive(Debug, PartialEq)]
 pub struct GraphData {
   pub nodes: BTreeMap<NodeId, Entity>,
-  pub connections: Vec<Connection>,
+  pub connections: BTreeMap<ConnectionKey, Connection>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct ConnectionKey {
+  kind: ConnectionType,
+  from: NodeId,
+  to: NodeId,
 }
 
 impl GraphData {
+  pub fn from_connections(connections: Vec<Connection>) -> BTreeMap<ConnectionKey, Connection> {
+    let mut graph = Self { nodes: BTreeMap::new(), connections: BTreeMap::new() };
+    for connection in connections {
+      graph.add_graph_connection(connection);
+    }
+    graph.connections
+  }
+
   fn add_graph_connection(&mut self, connection: Connection) {
-    if let Some(existing) = self.connections.iter_mut().find(|existing| {
-      existing.kind == connection.kind
-        && existing.from == connection.from
-        && existing.to == connection.to
-    }) {
+    let key = ConnectionKey {
+      kind: connection.kind.clone(),
+      from: connection.from.clone(),
+      to: connection.to.clone(),
+    };
+    if let Some(existing) = self.connections.get_mut(&key) {
       for problem in connection.problematic {
         if !existing.problematic.contains(&problem) {
           existing.problematic.push(problem);
         }
       }
     } else {
-      self.connections.push(connection);
+      self.connections.insert(key, connection);
     }
   }
 }
@@ -67,7 +83,7 @@ pub struct Connection {
   pub problematic: Vec<String>,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ConnectionType {
   Usage,
   Inheritance,
@@ -79,6 +95,30 @@ pub struct Entity {
   pub kind: String, // Extern, Interface, Class, Variable, Function, Type (Struct|Enum)
   pub name: String,
   pub problematic: Vec<String>,
+}
+
+pub fn to_html(ast: Vec<AST>, code: &str) -> String {
+  to_html_with_references(ast, code, false)
+}
+
+/// Render an HTML visualization without removing references that resolve in scope.
+pub fn to_html_full(ast: Vec<AST>, code: &str) -> String {
+  to_html_with_references(ast, code, true)
+}
+
+fn to_html_with_references(ast: Vec<AST>, code: &str, full: bool) -> String {
+  let ast = if full { ast } else { crate::checker::filter_references_in_scope(ast) };
+  let ast = crate::checker::add_lint_errors(ast);
+  let hierarchy = ast_to_hierarchy(&ast);
+  let graph = remove_visual_noise(ast_to_graph(ast, code));
+  let hierarchy = attach_graph_connections(hierarchy, &graph);
+  let data = serde_json::to_string(&hierarchy.root)
+    .expect("hierarchy data should always be serializable")
+    .replace('<', "\\u003c")
+    .replace('>', "\\u003e")
+    .replace('&', "\\u0026");
+
+  include_str!("assets/zoomable-circle-packing.html").replace("/*__GRAPH_DATA__*/", &data)
 }
 
 pub fn visualize(ast: Vec<AST>, code: &str) -> String {
@@ -100,6 +140,7 @@ pub fn visualize(ast: Vec<AST>, code: &str) -> String {
 pub fn to_ascii(ast: Vec<AST>, code: &str) -> String {
   let ast = crate::checker::filter_references_in_scope(ast);
   let ast = crate::checker::add_lint_errors(ast);
+  //let g = ast_to_graph(ast, code);
   let g = remove_visual_noise(ast_to_graph(ast, code));
 
   if g.nodes.is_empty() {
@@ -118,7 +159,13 @@ pub fn to_ascii(ast: Vec<AST>, code: &str) -> String {
   for (id, label) in labels.iter().enumerate() {
     graph.add_node(id + 1, label.as_str());
   }
-  for connection in &g.connections {
+  for connection in g.connections.values() {
+    if !node_ids.contains_key(&connection.from) {
+      continue;
+    }
+    if !node_ids.contains_key(&connection.to) {
+      continue;
+    }
     graph.add_edge(node_ids[&connection.from], node_ids[&connection.to], None);
   }
 
@@ -165,7 +212,7 @@ pub fn to_graphviz(ast: Vec<AST>, code: &str) -> String {
     out.push_str("]\n");
   }
 
-  for con in g.connections.iter() {
+  for con in g.connections.values() {
     out.push_str(&con.from.as_str().replace(":", "_"));
     out.push_str(" -> ");
     out.push_str(&con.to.as_str().replace(":", "_"));
@@ -218,7 +265,7 @@ pub fn to_graphml(ast: Vec<AST>, code: &str) -> String {
     out.push_str("    </node>\n");
   }
 
-  for con in g.connections.iter() {
+  for con in g.connections.values() {
     out.push_str(&format!("    <edge source=\"{}\" target=\"{}\">\n", con.from.as_str(), con.to.as_str()));
     out.push_str(&format!("      <data key=\"is_problematic\">{}</data>\n", !con.problematic.is_empty()));
     //match con.kind {
@@ -255,7 +302,7 @@ fn visualize_graph_data(g: GraphData, vg: &mut VisualGraph) {
     handles.insert(key.clone(), handle);
   }
 
-  for con in g.connections.iter() {
+  for con in g.connections.values() {
     let from = *handles.get(&con.from).unwrap();
     let to = *handles.get(&con.to).unwrap();
     vg.add_edge(
@@ -496,7 +543,7 @@ pub fn ast_to_hierarchy(ast: &[AST]) -> AstHierarchy {
   let root_path = ["Code".to_string()];
   let mut files: Vec<_> = ast.iter().filter_map(|node| {
     match &node.kind {
-      Kind::File { .. } => Some(HierarchyNode::new(&node.name, "file", 0)),
+      Kind::File { .. } => Some(HierarchyNode::new(&node.name, "file", 1)),
       _ => None,
     }
   }).collect();
@@ -507,7 +554,7 @@ pub fn ast_to_hierarchy(ast: &[AST]) -> AstHierarchy {
       Kind::File { .. } => {
         let mut file_children = hierarchy_file_children(node, &root_path, &declarations, &mut paths);
         for child in &mut file_children {
-          child.add_connection("EncodedIn", [&node.name]);
+          child.add_connection("EncodedIn", [root_path[0].as_str(), node.name.as_str()]);
         }
         for child in file_children {
           merge_hierarchy_node(&mut hierarchy_nodes, child);
@@ -569,9 +616,11 @@ fn hierarchy_node(
       let mut path = parent_path.to_vec();
       path.push(node.name.clone());
       paths.insert(id, path.clone());
-      let connections = hierarchy_connections(node, &declaration_scope, declarations);
       let mut child_scope = declaration_scope;
       child_scope.push(node.name.clone());
+      // References in a declaration's body can resolve its nested declarations,
+      // such as function parameters and local variables.
+      let connections = hierarchy_connections(node, &child_scope, declarations);
       let children = node.children.iter().filter_map(|child| {
         hierarchy_node(child, file_path, &child_scope, &path, declarations, paths)
       }).collect();
@@ -628,31 +677,87 @@ fn hierarchy_file_children(
 }
 
 fn hierarchy_connections(node: &AST, scope: &[String], declarations: &DeclarationIndex) -> Vec<HierarchyConnection> {
-  let mut references = vec![];
-  collect_references(&node.children, &mut references);
-  references.extend(&node.dependencies);
-
-  references.into_iter().filter_map(|reference| {
-    let Kind::Reference(kind) = &reference.kind else {
-      return None;
-    };
-    let to = hierarchy_reference_path(scope, &reference.name, declarations);
-    Some(HierarchyConnection {
-      kind: format!("{kind:?}"),
-      to,
-      problematic: vec![],
-    })
-  }).collect()
+  let mut connections = vec![];
+  match &node.kind {
+    Kind::Function(_) => {
+      collect_function_connections(&node.children, scope, declarations, &mut connections);
+      collect_hierarchy_connections(&node.dependencies, scope, declarations, None, &mut connections);
+    }
+    Kind::Variable(_) if variable_initializer_has_call(node) => {
+      for dependency in node.dependencies.iter().filter(|dependency| matches!(&dependency.kind, Kind::Reference(Reference::TypeRead))) {
+        collect_hierarchy_connections(std::slice::from_ref(dependency), scope, declarations, None, &mut connections);
+      }
+    }
+    _ => {
+      collect_hierarchy_connections(&node.children, scope, declarations, None, &mut connections);
+      collect_hierarchy_connections(&node.dependencies, scope, declarations, None, &mut connections);
+    }
+  }
+  connections
 }
 
-fn collect_references<'a>(nodes: &'a [AST], references: &mut Vec<&'a AST>) {
+fn collect_function_connections(
+  nodes: &[AST],
+  scope: &[String],
+  declarations: &DeclarationIndex,
+  connections: &mut Vec<HierarchyConnection>,
+) {
   for node in nodes {
-    match node.kind {
-      Kind::Reference(_) => references.push(node),
+    if matches!(&node.kind, Kind::Variable(_)) && variable_initializer_has_call(node) {
+      for dependency in node.dependencies.iter().filter(|dependency| !matches!(&dependency.kind, Kind::Reference(Reference::TypeRead))) {
+        collect_hierarchy_connections(std::slice::from_ref(dependency), scope, declarations, None, connections);
+      }
+    } else {
+      collect_hierarchy_connections(std::slice::from_ref(node), scope, declarations, None, connections);
+    }
+  }
+}
+
+fn variable_initializer_has_call(variable: &AST) -> bool {
+  variable.dependencies.iter().any(ast_contains_call)
+}
+
+fn ast_contains_call(node: &AST) -> bool {
+  matches!(&node.kind, Kind::Reference(Reference::Call))
+    || node.children.iter().any(ast_contains_call)
+    || node.dependencies.iter().any(ast_contains_call)
+}
+
+fn collect_hierarchy_connections(
+  nodes: &[AST],
+  scope: &[String],
+  declarations: &DeclarationIndex,
+  receiver: Option<&[String]>,
+  connections: &mut Vec<HierarchyConnection>,
+) {
+  for node in nodes {
+    match &node.kind {
+      // A parameterized type is represented by an outer reference with its
+      // base type and arguments in `dependencies`. Connections should target
+      // those actual types, not the combined source spelling.
+      Kind::Reference(Reference::TypeRead) if !node.dependencies.is_empty() => {
+        collect_hierarchy_connections(&node.dependencies, scope, declarations, None, connections);
+      }
+      Kind::Reference(kind) => {
+        let to = if matches!(kind, Reference::Call) {
+          receiver.map(|path| path.iter().cloned().chain(std::iter::once(node.name.clone())).collect())
+            .unwrap_or_else(|| hierarchy_reference_path(scope, &node.name, declarations))
+        } else {
+          hierarchy_reference_path(scope, &node.name, declarations)
+        };
+        connections.push(HierarchyConnection {
+          kind: format!("{kind:?}"),
+          to: to.clone(),
+          problematic: vec![],
+        });
+        collect_hierarchy_connections(&node.children, scope, declarations, Some(&to), connections);
+        // Arguments are evaluated independently; they are not receivers of the call.
+        collect_hierarchy_connections(&node.dependencies, scope, declarations, None, connections);
+      }
       Kind::Class(_) | Kind::Function(_) | Kind::Variable(_) | Kind::Type => {},
       _ => {
-        collect_references(&node.children, references);
-        collect_references(&node.dependencies, references);
+        collect_hierarchy_connections(&node.children, scope, declarations, receiver, connections);
+        collect_hierarchy_connections(&node.dependencies, scope, declarations, receiver, connections);
       }
     }
   }
@@ -704,7 +809,7 @@ pub fn attach_graph_connections(mut hierarchy: AstHierarchy, graph: &GraphData) 
     }
   }
 
-  for connection in &graph.connections {
+  for connection in graph.connections.values() {
     let Some(source_path) = hierarchy.paths.get(&connection.from) else {
       continue;
     };
@@ -740,7 +845,7 @@ fn hierarchy_connection_kind(kind: &ConnectionType) -> &'static str {
 
 pub fn ast_to_graph(ast: Vec<AST>, code: &str) -> GraphData {
   let declarations = build_declaration_index(&ast);
-  let mut g = GraphData { nodes: BTreeMap::default(), connections: vec![] };
+  let mut g = GraphData { nodes: BTreeMap::default(), connections: BTreeMap::default() };
   for node in ast.iter() {
     g = extract_node(node, code, g, &declarations, &node.name)
   }
@@ -911,8 +1016,8 @@ pub fn remove_visual_noise(graph: GraphData) -> GraphData {
     _ => None,
   }).collect();
 
-  let connections = connections.into_iter().filter(|con| {
-    if con.problematic.len() > 0 {
+  let connections = connections.into_iter().filter(|(_, con)| {
+    if !con.problematic.is_empty() {
       nodes_to_be_removed.remove(&con.to);
       nodes_to_be_removed.remove(&con.from);
       true
@@ -958,6 +1063,15 @@ fn is_problematic(node: &AST) -> Vec<String> {
 mod tests {
   use pretty_assertions::assert_eq;
   use super::*;
+
+  #[test]
+  fn html_export_loads_its_script_from_the_assets_folder() {
+    let html = to_html(vec![], "");
+
+    assert!(html.contains("<script src=\"assets/zoomable-circle-packing.js\"></script>"));
+    assert!(html.contains("<script id=\"graph-data\" type=\"application/json\">{\"name\":\"Code\""));
+    assert!(!html.contains("function graphmlFromHierarchy"));
+  }
 
   #[test]
   fn hierarchy_node_builder_adds_children_and_connections() {
@@ -1097,11 +1211,12 @@ mod tests {
 
     assert_eq!(hierarchy.root.name, "Code");
     assert_eq!(hierarchy.root.children[0].name, "sample.cpp");
+    assert_eq!(hierarchy.root.children[0].value, 1);
     assert!(hierarchy.root.children[0].children.is_empty());
     assert_eq!(hierarchy.root.children[1].name, "Widget");
     assert_eq!(hierarchy.root.children[1].connections, vec![HierarchyConnection {
       kind: "EncodedIn".to_string(),
-      to: vec!["sample.cpp".to_string()],
+      to: vec!["Code".to_string(), "sample.cpp".to_string()],
       problematic: vec![],
     }]);
     assert_eq!(
@@ -1144,12 +1259,12 @@ mod tests {
     assert_eq!(hierarchy.root.children[2].connections, vec![
       HierarchyConnection {
         kind: "EncodedIn".to_string(),
-        to: vec!["Widget.h".to_string()],
+        to: vec!["Code".to_string(), "Widget.h".to_string()],
         problematic: vec![],
       },
       HierarchyConnection {
         kind: "EncodedIn".to_string(),
-        to: vec!["Widget.cpp".to_string()],
+        to: vec!["Code".to_string(), "Widget.cpp".to_string()],
         problematic: vec![],
       },
     ]);
@@ -1183,12 +1298,12 @@ mod tests {
         (source.clone(), Entity { kind: "C".to_string(), name: "Source".to_string(), problematic: vec![] }),
         (target.clone(), Entity { kind: "C".to_string(), name: "Target".to_string(), problematic: vec![] }),
       ]),
-      connections: vec![Connection {
+      connections: GraphData::from_connections(vec![Connection {
         kind: ConnectionType::Usage,
         from: source,
         to: target,
         problematic: vec!["problem".to_string()],
-      }],
+      }]),
     };
 
     let hierarchy = attach_graph_connections(ast_to_hierarchy(&ast), &graph);
@@ -1197,7 +1312,7 @@ mod tests {
     assert_eq!(source.connections, vec![
       HierarchyConnection {
         kind: "EncodedIn".to_string(),
-        to: vec!["sample.cpp".to_string()],
+        to: vec!["Code".to_string(), "sample.cpp".to_string()],
         problematic: vec![],
       },
       HierarchyConnection {
@@ -1233,7 +1348,7 @@ mod tests {
           problematic: vec![],
         }),
       ]),
-      connections: vec![
+      connections: GraphData::from_connections(vec![
         Connection {
           kind: ConnectionType::Inheritance,
           from: NodeId::new("MyClass"),
@@ -1246,7 +1361,7 @@ mod tests {
           to: NodeId::new("MyGlobalVar"),
           problematic: vec!["Global variables create hidden dependencies".to_string()],
         },
-      ],
+      ]),
     };
     assert_eq!(remove_visual_noise(graph), GraphData {
       nodes: BTreeMap::from([
@@ -1266,7 +1381,7 @@ mod tests {
           problematic: vec!["Global variables create hidden dependencies".to_string()],
         }),
       ]),
-      connections: vec![
+      connections: GraphData::from_connections(vec![
         Connection {
           kind: ConnectionType::Inheritance,
           from: NodeId::new("MyClass"),
@@ -1279,7 +1394,7 @@ mod tests {
           to: NodeId::new("MyGlobalVar"),
           problematic: vec!["Global variables create hidden dependencies".to_string()],
         },
-      ],
+      ]),
     });
   }
 
@@ -1303,7 +1418,7 @@ mod tests {
           problematic: vec![],
         }),
       ]),
-      connections: vec![
+      connections: GraphData::from_connections(vec![
         Connection {
           kind: ConnectionType::Inheritance,
           from: NodeId::new("MyClass"),
@@ -1316,7 +1431,7 @@ mod tests {
           to: NodeId::new("MyGlobalConstant"),
           problematic: vec!["Something is wrong".to_string()],
         },
-      ],
+      ]),
     };
     assert_eq!(remove_visual_noise(graph), GraphData {
       nodes: BTreeMap::from([
@@ -1336,7 +1451,7 @@ mod tests {
           problematic: vec![],
         }),
       ]),
-      connections: vec![
+      connections: GraphData::from_connections(vec![
         Connection {
           kind: ConnectionType::Inheritance,
           from: NodeId::new("MyClass"),
@@ -1349,7 +1464,7 @@ mod tests {
           to: NodeId::new("MyGlobalConstant"),
           problematic: vec!["Something is wrong".to_string()],
         },
-      ],
+      ]),
     });
   }
 
@@ -1383,7 +1498,7 @@ mod tests {
           problematic: vec![],
         }),
       ]),
-      connections: vec![
+      connections: GraphData::from_connections(vec![
         Connection {
           kind: ConnectionType::Inheritance,
           from: NodeId::new("MyClass"),
@@ -1408,7 +1523,7 @@ mod tests {
           to: NodeId::new("MyStruct"),
           problematic: vec![],
         },
-      ],
+      ]),
     };
     assert_eq!(remove_visual_noise(graph), GraphData {
       nodes: BTreeMap::from([
@@ -1423,14 +1538,14 @@ mod tests {
           problematic: vec![],
         }),
       ]),
-      connections: vec![
+      connections: GraphData::from_connections(vec![
         Connection {
           kind: ConnectionType::Inheritance,
           from: NodeId::new("MyClass"),
           to: NodeId::new("Interface"),
           problematic: vec![],
         },
-      ],
+      ]),
     });
   }
 }
