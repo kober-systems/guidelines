@@ -36,6 +36,8 @@ enum OutputType {
   /// Graphviz dot format
   Dot,
   Graphml,
+  /// Interactive HTML graph
+  Html,
 }
 
 fn main() -> io::Result<()> {
@@ -47,12 +49,21 @@ fn main() -> io::Result<()> {
     use  OutputType::*;
     match args.format {
       Terminal => print_all_errors(entries, args.interactive),
-      Ascii => println!("{}", visualize::to_ascii(entries, "")),
-      Svg => println!("{}", visualize::visualize(entries, "")),
-      Dot => println!("{}", visualize::to_graphviz(entries, "")),
-      Graphml => println!("{}", visualize::to_graphml(entries, "")),
+      format => println!("{}", render_visualization(format, entries).expect("non-terminal format should render")),
     }
     Ok(())
+}
+
+fn render_visualization(format: OutputType, entries: Vec<AST>) -> Option<String> {
+  use OutputType::*;
+  match format {
+    Terminal => None,
+    Ascii => Some(visualize::to_ascii(entries, "")),
+    Svg => Some(visualize::visualize(entries, "")),
+    Dot => Some(visualize::to_graphviz(entries, "")),
+    Graphml => Some(visualize::to_graphml(entries, "")),
+    Html => Some(visualize::to_html(entries, "")),
+  }
 }
 
 fn print_all_errors(ast: Vec<AST>, fix_interactive: bool) {
