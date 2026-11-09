@@ -5,6 +5,7 @@ edition = "2021"
 
 [dependencies]
 serde = { workspace = true }
+serde_json = "1"
 layout-rs = "0.1"
 ascii-dag = "0.11.0"
 

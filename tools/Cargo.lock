@@ -413,6 +413,7 @@ dependencies = [
  "layout-rs",
  "pretty_assertions",
  "serde",
+ "serde_json",
 ]
 
 [[package]]

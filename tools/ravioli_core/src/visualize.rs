@@ -1,5 +1,7 @@
 use std::collections::{BTreeMap, HashSet};
 
+use serde::Serialize;
+
 use crate::ast::{Kind, Reference, AST};
 
 use ascii_dag::{Direction, Graph, LayoutConfig, RenderOptions};
@@ -266,6 +268,122 @@ fn visualize_graph_data(g: GraphData, vg: &mut VisualGraph) {
   }
 }
 
+#[derive(Debug, PartialEq, Serialize)]
+pub struct HierarchyNode {
+  name: String,
+  kind: String,
+  value: usize,
+  #[serde(skip_serializing_if = "Vec::is_empty")]
+  children: Vec<HierarchyNode>,
+  #[serde(skip_serializing_if = "Vec::is_empty")]
+  connections: Vec<HierarchyConnection>,
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+struct HierarchyConnection {
+  kind: String,
+  to: Vec<String>,
+  #[serde(skip_serializing_if = "Vec::is_empty")]
+  problematic: Vec<String>,
+}
+
+impl HierarchyNode {
+  pub fn new(name: impl Into<String>, kind: impl Into<String>, value: usize) -> Self {
+    Self {
+      name: name.into(),
+      kind: kind.into(),
+      value,
+      children: vec![],
+      connections: vec![],
+    }
+  }
+
+  pub fn child(mut self, child: Self) -> Self {
+    self.add_child(child);
+    self
+  }
+
+  pub fn connection<I, S>(mut self, kind: impl Into<String>, to: I) -> Self
+  where
+    I: IntoIterator<Item = S>,
+    S: Into<String>,
+  {
+    self.add_connection(kind, to);
+    self
+  }
+
+  pub fn add_child(&mut self, child: Self) -> &mut Self {
+    self.children.push(child);
+    self
+  }
+
+  pub fn add_connection<I, S>(&mut self, kind: impl Into<String>, to: I) -> &mut Self
+  where
+    I: IntoIterator<Item = S>,
+    S: Into<String>,
+  {
+    self.connections.push(HierarchyConnection {
+      kind: kind.into(),
+      to: to.into_iter().map(|part| part.into()).collect(),
+      problematic: vec![],
+    });
+    self
+  }
+
+  pub fn merge(&mut self, other: Self) -> Result<(), String> {
+    if self.name != other.name {
+      return Err(format!("cannot merge nodes with different names: {} and {}", self.name, other.name));
+    }
+
+    self.connections.extend(other.connections);
+    for other_child in other.children {
+      if let Some(child) = self.children.iter_mut().find(|child| child.name == other_child.name) {
+        child.merge(other_child)?;
+      } else {
+        self.children.push(other_child);
+      }
+    }
+    Ok(())
+  }
+
+  pub fn replace_connection_target(mut self, from: &[&str], to: &[&str]) -> Self {
+    let from = from.iter().map(|part| (*part).to_owned()).collect::<Vec<_>>();
+    let to = to.iter().map(|part| (*part).to_owned()).collect::<Vec<_>>();
+    self.replace_connection_target_owned(&from, &to);
+    self
+  }
+
+  fn replace_connection_target_owned(&mut self, from: &[String], to: &[String]) -> &mut Self {
+    for connection in &mut self.connections {
+      if connection.to == from {
+        connection.to = to.to_vec();
+      }
+    }
+
+    for child in &mut self.children {
+      child.replace_connection_target_owned(from, to);
+    }
+
+    self
+  }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct AstHierarchy {
+  root: HierarchyNode,
+  paths: BTreeMap<NodeId, Vec<String>>,
+}
+
+impl AstHierarchy {
+  pub fn root(&self) -> &HierarchyNode {
+    &self.root
+  }
+
+  pub fn path_for(&self, id: &NodeId) -> Option<&[String]> {
+    self.paths.get(id).map(Vec::as_slice)
+  }
+}
+
 #[derive(Debug, Default)]
 struct DeclarationIndex {
   by_scope: BTreeMap<Vec<String>, BTreeMap<String, Vec<NodeId>>>,
@@ -320,13 +438,7 @@ fn index_declarations(node: &AST, file_path: &str, scope: &[String], index: &mut
       }
     }
     Kind::Class(_) | Kind::Function(_) | Kind::Variable(_) | Kind::Type => {
-      let mut declaration_scope = scope.to_vec();
-      if let Kind::Function(function) = &node.kind {
-        if let Some(class_name) = &function.in_external_namespace {
-          declaration_scope.push(class_name.clone());
-        }
-      }
-
+      let declaration_scope = declaration_scope(node, scope);
       let id = declaration_id(file_path, &declaration_scope, node);
       index.insert(&declaration_scope, &node.name, id);
 
@@ -338,6 +450,16 @@ fn index_declarations(node: &AST, file_path: &str, scope: &[String], index: &mut
     }
     _ => {}
   }
+}
+
+fn declaration_scope(node: &AST, scope: &[String]) -> Vec<String> {
+  let mut declaration_scope = scope.to_vec();
+  if let Kind::Function(function) = &node.kind {
+    if let Some(class_name) = &function.in_external_namespace {
+      declaration_scope.push(class_name.clone());
+    }
+  }
+  declaration_scope
 }
 
 fn declaration_id(file_path: &str, scope: &[String], node: &AST) -> NodeId {
@@ -366,6 +488,254 @@ fn declaration_kind(node: &AST) -> &'static str {
 
 fn external_node_id(name: &str) -> NodeId {
   NodeId::new(format!("external::{name}"))
+}
+
+pub fn ast_to_hierarchy(ast: &[AST]) -> AstHierarchy {
+  let declarations = build_declaration_index(ast);
+  let mut paths = BTreeMap::new();
+  let root_path = ["Code".to_string()];
+  let mut files: Vec<_> = ast.iter().filter_map(|node| {
+    match &node.kind {
+      Kind::File { .. } => Some(HierarchyNode::new(&node.name, "file", 0)),
+      _ => None,
+    }
+  }).collect();
+
+  let mut hierarchy_nodes = vec![];
+  for node in ast {
+    match &node.kind {
+      Kind::File { .. } => {
+        let mut file_children = hierarchy_file_children(node, &root_path, &declarations, &mut paths);
+        for child in &mut file_children {
+          child.add_connection("EncodedIn", [&node.name]);
+        }
+        for child in file_children {
+          merge_hierarchy_node(&mut hierarchy_nodes, child);
+        }
+      }
+      _ => {
+        if let Some(node) = hierarchy_node(node, &node.name, &[], &root_path, &declarations, &mut paths) {
+          merge_hierarchy_node(&mut hierarchy_nodes, node);
+        }
+      }
+    }
+  }
+  files.extend(hierarchy_nodes);
+
+  AstHierarchy {
+    root: HierarchyNode {
+      name: "Code".to_string(),
+      kind: "root".to_string(),
+      value: 0,
+      children: files,
+      connections: vec![],
+    },
+    paths,
+  }
+}
+
+fn merge_hierarchy_node(nodes: &mut Vec<HierarchyNode>, node: HierarchyNode) {
+  if let Some(existing) = nodes.iter_mut().find(|existing| existing.name == node.name) {
+    existing.merge(node).expect("nodes with the same name should merge");
+  } else {
+    nodes.push(node);
+  }
+}
+
+fn hierarchy_node(
+  node: &AST,
+  file_path: &str,
+  scope: &[String],
+  parent_path: &[String],
+  declarations: &DeclarationIndex,
+  paths: &mut BTreeMap<NodeId, Vec<String>>,
+) -> Option<HierarchyNode> {
+  match &node.kind {
+    Kind::File { .. } => {
+      let mut path = parent_path.to_vec();
+      path.push(node.name.clone());
+      let children = hierarchy_file_children(node, &path, declarations, paths);
+      Some(HierarchyNode {
+        name: node.name.clone(),
+        kind: "file".to_string(),
+        value: 0,
+        children,
+        connections: vec![],
+      })
+    }
+    Kind::Class(_) | Kind::Function(_) | Kind::Variable(_) | Kind::Type => {
+      let declaration_scope = declaration_scope(node, scope);
+      let id = declaration_id(file_path, &declaration_scope, node);
+      let mut path = parent_path.to_vec();
+      path.push(node.name.clone());
+      paths.insert(id, path.clone());
+      let connections = hierarchy_connections(node, &declaration_scope, declarations);
+      let mut child_scope = declaration_scope;
+      child_scope.push(node.name.clone());
+      let children = node.children.iter().filter_map(|child| {
+        hierarchy_node(child, file_path, &child_scope, &path, declarations, paths)
+      }).collect();
+      Some(HierarchyNode {
+        name: node.name.clone(),
+        kind: declaration_kind(node).to_string(),
+        value: 1,
+        children,
+        connections,
+      })
+    }
+    _ => None,
+  }
+}
+
+fn hierarchy_file_children(
+  file: &AST,
+  file_path: &[String],
+  declarations: &DeclarationIndex,
+  paths: &mut BTreeMap<NodeId, Vec<String>>,
+) -> Vec<HierarchyNode> {
+  let mut children = vec![];
+  let mut external_classes = BTreeMap::new();
+
+  for child in &file.children {
+    let external_class = match &child.kind {
+      Kind::Function(function) => function.in_external_namespace.as_ref(),
+      _ => None,
+    };
+
+    if let Some(class_name) = external_class {
+      let class_index = *external_classes.entry(class_name.clone()).or_insert_with(|| {
+        let index = children.len();
+        children.push(HierarchyNode {
+          name: class_name.clone(),
+          kind: "class".to_string(),
+          value: 1,
+          children: vec![],
+          connections: vec![],
+        });
+        index
+      });
+      let mut class_path = file_path.to_vec();
+      class_path.push(class_name.clone());
+      if let Some(function) = hierarchy_node(child, &file.name, &[], &class_path, declarations, paths) {
+        children[class_index].children.push(function);
+      }
+    } else if let Some(child) = hierarchy_node(child, &file.name, &[], file_path, declarations, paths) {
+      children.push(child);
+    }
+  }
+
+  children
+}
+
+fn hierarchy_connections(node: &AST, scope: &[String], declarations: &DeclarationIndex) -> Vec<HierarchyConnection> {
+  let mut references = vec![];
+  collect_references(&node.children, &mut references);
+  references.extend(&node.dependencies);
+
+  references.into_iter().filter_map(|reference| {
+    let Kind::Reference(kind) = &reference.kind else {
+      return None;
+    };
+    let to = hierarchy_reference_path(scope, &reference.name, declarations);
+    Some(HierarchyConnection {
+      kind: format!("{kind:?}"),
+      to,
+      problematic: vec![],
+    })
+  }).collect()
+}
+
+fn collect_references<'a>(nodes: &'a [AST], references: &mut Vec<&'a AST>) {
+  for node in nodes {
+    match node.kind {
+      Kind::Reference(_) => references.push(node),
+      Kind::Class(_) | Kind::Function(_) | Kind::Variable(_) | Kind::Type => {},
+      _ => {
+        collect_references(&node.children, references);
+        collect_references(&node.dependencies, references);
+      }
+    }
+  }
+}
+
+fn hierarchy_reference_path(scope: &[String], name: &str, declarations: &DeclarationIndex) -> Vec<String> {
+  let mut current_scope = scope;
+  loop {
+    if declarations.lookup_in_scope(current_scope, name).len() == 1 {
+      return current_scope.iter().cloned().chain(std::iter::once(name.to_string())).collect();
+    }
+    if current_scope.is_empty() {
+      break;
+    }
+    current_scope = &current_scope[..current_scope.len() - 1];
+  }
+  name.split("::").map(str::to_string).collect()
+}
+
+pub fn attach_graph_connections(mut hierarchy: AstHierarchy, graph: &GraphData) -> AstHierarchy {
+  let missing_nodes: Vec<_> = graph.nodes.iter()
+    .filter(|(id, _)| !hierarchy.paths.contains_key(*id))
+    .map(|(id, entity)| (id.clone(), entity))
+    .collect();
+  if !missing_nodes.is_empty() {
+    let external_index = hierarchy.root.children.iter()
+      .position(|node| node.name == "External")
+      .unwrap_or_else(|| {
+        hierarchy.root.children.push(HierarchyNode {
+          name: "External".to_string(),
+          kind: "group".to_string(),
+          value: 0,
+          children: vec![],
+          connections: vec![],
+        });
+        hierarchy.root.children.len() - 1
+      });
+    let external = &mut hierarchy.root.children[external_index];
+    for (id, entity) in missing_nodes {
+      let path = vec!["Code".to_string(), "External".to_string(), entity.name.clone()];
+      external.children.push(HierarchyNode {
+        name: entity.name.clone(),
+        kind: entity.kind.clone(),
+        value: 1,
+        children: vec![],
+        connections: vec![],
+      });
+      hierarchy.paths.insert(id, path);
+    }
+  }
+
+  for connection in &graph.connections {
+    let Some(source_path) = hierarchy.paths.get(&connection.from) else {
+      continue;
+    };
+    let Some(target_path) = hierarchy.paths.get(&connection.to) else {
+      continue;
+    };
+    if let Some(source) = hierarchy_node_at_path_mut(&mut hierarchy.root, &source_path[1..]) {
+      source.connections.push(HierarchyConnection {
+        kind: hierarchy_connection_kind(&connection.kind).to_string(),
+        to: target_path.clone(),
+        problematic: connection.problematic.clone(),
+      });
+    }
+  }
+  hierarchy
+}
+
+fn hierarchy_node_at_path_mut<'a>(node: &'a mut HierarchyNode, path: &[String]) -> Option<&'a mut HierarchyNode> {
+  if path.is_empty() {
+    return Some(node);
+  }
+  let child = node.children.iter_mut().find(|child| child.name == path[0])?;
+  hierarchy_node_at_path_mut(child, &path[1..])
+}
+
+fn hierarchy_connection_kind(kind: &ConnectionType) -> &'static str {
+  match kind {
+    ConnectionType::Usage => "usage",
+    ConnectionType::Inheritance => "inheritance",
+    ConnectionType::Composition => "composition",
+  }
 }
 
 pub fn ast_to_graph(ast: Vec<AST>, code: &str) -> GraphData {
@@ -512,7 +882,7 @@ fn extract_references(
         base = extract_references(child, from, code, base, declarations);
       }
       base
-    }, 
+    },
     Kind::Unhandled(_element) => base,
     Kind::Variable(_) => {
       for dependency in &input.dependencies {
@@ -590,6 +960,76 @@ mod tests {
   use super::*;
 
   #[test]
+  fn hierarchy_node_builder_adds_children_and_connections() {
+    let mut hierarchy = HierarchyNode::new("Task", "class", 1)
+      .child(
+        HierarchyNode::new("id", "variable", 1)
+          .connection("TypeRead", ["int"]),
+      )
+      .connection("Depend", ["TaskRepository"]);
+    hierarchy
+      .add_child(HierarchyNode::new("title", "variable", 1))
+      .add_connection("TypeRead", ["Task"]);
+
+    assert_eq!(serde_json::to_value(hierarchy).unwrap(), serde_json::json!({
+      "name": "Task",
+      "kind": "class",
+      "value": 1,
+      "children": [
+        {
+          "name": "id",
+          "kind": "variable",
+          "value": 1,
+          "connections": [{ "kind": "TypeRead", "to": ["int"] }],
+        },
+        { "name": "title", "kind": "variable", "value": 1 },
+      ],
+      "connections": [
+        { "kind": "Depend", "to": ["TaskRepository"] },
+        { "kind": "TypeRead", "to": ["Task"] },
+      ],
+    }));
+  }
+
+  #[test]
+  fn hierarchy_node_merge_combines_connections_and_matching_children() {
+    let mut task = HierarchyNode::new("Task", "class", 1)
+      .connection("EncodedIn", ["Task.h"])
+      .child(HierarchyNode::new("id", "variable", 1).connection("TypeRead", ["int"]));
+    task.merge(
+      HierarchyNode::new("Task", "class", 1)
+        .connection("EncodedIn", ["Task.cpp"])
+        .child(HierarchyNode::new("id", "variable", 1).connection("Read", ["value"]))
+        .child(HierarchyNode::new("title", "variable", 1)),
+    ).unwrap();
+
+    assert_eq!(serde_json::to_value(task).unwrap(), serde_json::json!({
+      "name": "Task", "kind": "class", "value": 1,
+      "connections": [
+        { "kind": "EncodedIn", "to": ["Task.h"] },
+        { "kind": "EncodedIn", "to": ["Task.cpp"] },
+      ],
+      "children": [
+        {
+          "name": "id", "kind": "variable", "value": 1,
+          "connections": [
+            { "kind": "TypeRead", "to": ["int"] },
+            { "kind": "Read", "to": ["value"] },
+          ],
+        },
+        { "name": "title", "kind": "variable", "value": 1 },
+      ],
+    }));
+  }
+
+  #[test]
+  fn hierarchy_node_merge_rejects_different_names() {
+    let mut task = HierarchyNode::new("Task", "class", 1);
+
+    assert!(task.merge(HierarchyNode::new("Other", "class", 1)).is_err());
+  }
+
+  #[test]
   fn declaration_index_uses_source_location_to_distinguish_equal_names() {
     let function = AST {
       name: "helper".to_string(),
@@ -627,6 +1067,145 @@ mod tests {
     assert_ne!(helpers[0], helpers[1]);
     assert_eq!(helpers[0].as_str(), "sample.cpp::helper:function@10..20");
     assert_eq!(helpers[1].as_str(), "sample.cpp::helper:function@30..40");
+  }
+
+  #[test]
+  fn ast_hierarchy_records_paths_for_nested_declarations() {
+    let ast = vec![AST {
+      name: "sample.cpp".to_string(),
+      kind: Kind::File { content: String::new() },
+      children: vec![AST {
+        name: "Widget".to_string(),
+        kind: Kind::Class(crate::ast::Class { is_abstract: false }),
+        range: 0..100,
+        children: vec![AST {
+          name: "run".to_string(),
+          kind: Kind::Function(crate::ast::Function {
+            is_virtual: false,
+            visibility: "public".to_string(),
+            in_external_namespace: None,
+          }),
+          range: 20..30,
+          ..AST::default()
+        }],
+        ..AST::default()
+      }],
+      ..AST::default()
+    }];
+
+    let hierarchy = ast_to_hierarchy(&ast);
+
+    assert_eq!(hierarchy.root.name, "Code");
+    assert_eq!(hierarchy.root.children[0].name, "sample.cpp");
+    assert!(hierarchy.root.children[0].children.is_empty());
+    assert_eq!(hierarchy.root.children[1].name, "Widget");
+    assert_eq!(hierarchy.root.children[1].connections, vec![HierarchyConnection {
+      kind: "EncodedIn".to_string(),
+      to: vec!["sample.cpp".to_string()],
+      problematic: vec![],
+    }]);
+    assert_eq!(
+      hierarchy.paths[&NodeId::new("sample.cpp::Widget::run:function@20..30")],
+      vec!["Code", "Widget", "run"],
+    );
+  }
+
+  #[test]
+  fn ast_hierarchy_merges_declarations_from_multiple_files() {
+    let ast = vec![
+      AST {
+        name: "Widget.h".to_string(),
+        kind: Kind::File { content: String::new() },
+        children: vec![AST {
+          name: "Widget".to_string(),
+          kind: Kind::Class(crate::ast::Class { is_abstract: false }),
+          range: 0..10,
+          ..AST::default()
+        }],
+        ..AST::default()
+      },
+      AST {
+        name: "Widget.cpp".to_string(),
+        kind: Kind::File { content: String::new() },
+        children: vec![AST {
+          name: "Widget".to_string(),
+          kind: Kind::Class(crate::ast::Class { is_abstract: false }),
+          range: 0..10,
+          ..AST::default()
+        }],
+        ..AST::default()
+      },
+    ];
+
+    let hierarchy = ast_to_hierarchy(&ast);
+
+    assert_eq!(hierarchy.root.children.len(), 3);
+    assert_eq!(hierarchy.root.children[2].name, "Widget");
+    assert_eq!(hierarchy.root.children[2].connections, vec![
+      HierarchyConnection {
+        kind: "EncodedIn".to_string(),
+        to: vec!["Widget.h".to_string()],
+        problematic: vec![],
+      },
+      HierarchyConnection {
+        kind: "EncodedIn".to_string(),
+        to: vec!["Widget.cpp".to_string()],
+        problematic: vec![],
+      },
+    ]);
+  }
+
+  #[test]
+  fn graph_connections_are_attached_using_hierarchy_paths() {
+    let ast = vec![AST {
+      name: "sample.cpp".to_string(),
+      kind: Kind::File { content: String::new() },
+      children: vec![
+        AST {
+          name: "Source".to_string(),
+          kind: Kind::Class(crate::ast::Class { is_abstract: false }),
+          range: 0..10,
+          ..AST::default()
+        },
+        AST {
+          name: "Target".to_string(),
+          kind: Kind::Class(crate::ast::Class { is_abstract: false }),
+          range: 20..30,
+          ..AST::default()
+        },
+      ],
+      ..AST::default()
+    }];
+    let source = NodeId::new("sample.cpp::Source:class@0..10");
+    let target = NodeId::new("sample.cpp::Target:class@20..30");
+    let graph = GraphData {
+      nodes: BTreeMap::from([
+        (source.clone(), Entity { kind: "C".to_string(), name: "Source".to_string(), problematic: vec![] }),
+        (target.clone(), Entity { kind: "C".to_string(), name: "Target".to_string(), problematic: vec![] }),
+      ]),
+      connections: vec![Connection {
+        kind: ConnectionType::Usage,
+        from: source,
+        to: target,
+        problematic: vec!["problem".to_string()],
+      }],
+    };
+
+    let hierarchy = attach_graph_connections(ast_to_hierarchy(&ast), &graph);
+    let source = &hierarchy.root.children[1];
+
+    assert_eq!(source.connections, vec![
+      HierarchyConnection {
+        kind: "EncodedIn".to_string(),
+        to: vec!["sample.cpp".to_string()],
+        problematic: vec![],
+      },
+      HierarchyConnection {
+        kind: "usage".to_string(),
+        to: vec!["Code".to_string(), "Target".to_string()],
+        problematic: vec!["problem".to_string()],
+      },
+    ]);
   }
 
   #[test]
