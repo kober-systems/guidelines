@@ -1,0 +1,993 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:y="http://www.yworks.com/xml/graphml">
+<key id="d0" for="node" yfiles.type="nodegraphics"/>
+<key id="d1" for="edge" yfiles.type="edgegraphics"/>
+<key id="path" for="node" attr.name="path" attr.type="string"/>
+<key id="kind" for="all" attr.name="kind" attr.type="string"/>
+<key id="is_problematic" for="all" attr.name="is_problematic" attr.type="boolean"/>
+<key id="problematic" for="all" attr.name="problematic" attr.type="string"/>
+<graph id="G" edgedefault="directed">
+<node id="Code::$FIXTURE/include/Task.h">
+<data key="path">Code / $FIXTURE/include/Task.h</data>
+<data key="kind">file</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1460" y="0" width="60" height="40"/><y:NodeLabel>$FIXTURE/include/Task.h</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::$FIXTURE/include/TaskRepository.h">
+<data key="path">Code / $FIXTURE/include/TaskRepository.h</data>
+<data key="kind">file</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1200" y="0" width="60" height="40"/><y:NodeLabel>$FIXTURE/include/TaskRepository.h</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::$FIXTURE/test/test_task_storage/test_main.cpp">
+<data key="path">Code / $FIXTURE/test/test_task_storage/test_main.cpp</data>
+<data key="kind">file</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="540" y="0" width="60" height="40"/><y:NodeLabel>$FIXTURE/test/test_task_storage/test_main.cpp</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::$FIXTURE/src/main.cpp">
+<data key="path">Code / $FIXTURE/src/main.cpp</data>
+<data key="kind">file</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="540" y="80" width="60" height="40"/><y:NodeLabel>$FIXTURE/src/main.cpp</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::$FIXTURE/lib/TaskStorage/include/TaskStorage.h">
+<data key="path">Code / $FIXTURE/lib/TaskStorage/include/TaskStorage.h</data>
+<data key="kind">file</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="940" y="0" width="60" height="40"/><y:NodeLabel>$FIXTURE/lib/TaskStorage/include/TaskStorage.h</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::$FIXTURE/lib/TaskStorage/src/TaskStorage.cpp">
+<data key="path">Code / $FIXTURE/lib/TaskStorage/src/TaskStorage.cpp</data>
+<data key="kind">file</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="940" y="80" width="60" height="40"/><y:NodeLabel>$FIXTURE/lib/TaskStorage/src/TaskStorage.cpp</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::Task" yfiles.foldertype="group">
+<data key="path">Code / Task</data>
+<data key="kind">class</data>
+<data key="is_problematic">true</data>
+<data key="problematic">[&quot;Class &apos;Task&apos; should be derived from abstract interface&quot;]</data>
+<data key="d0"><y:ProxyAutoBoundsNode><y:Realizers active="0"><y:GroupNode><y:Geometry x="1200" y="80" width="180" height="800"/><y:NodeLabel>Task</y:NodeLabel><y:Shape type="roundrectangle"/><y:State closed="false"/></y:GroupNode></y:Realizers></y:ProxyAutoBoundsNode></data>
+<graph id="g7" edgedefault="directed">
+<node id="Code::Task::Task" yfiles.foldertype="group">
+<data key="path">Code / Task / Task</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ProxyAutoBoundsNode><y:Realizers active="0"><y:GroupNode><y:Geometry x="1230" y="110" width="120" height="180"/><y:NodeLabel>Task</y:NodeLabel><y:Shape type="roundrectangle"/><y:State closed="false"/></y:GroupNode></y:Realizers></y:ProxyAutoBoundsNode></data>
+<graph id="g8" edgedefault="directed">
+<node id="Code::Task::Task::id">
+<data key="path">Code / Task / Task / id</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1260" y="140" width="60" height="40"/><y:NodeLabel>id</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::Task::Task::title">
+<data key="path">Code / Task / Task / title</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1260" y="220" width="60" height="40"/><y:NodeLabel>title</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+</graph>
+</node>
+<node id="Code::Task::id">
+<data key="path">Code / Task / id</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1230" y="330" width="60" height="40"/><y:NodeLabel>id</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::Task::title">
+<data key="path">Code / Task / title</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1230" y="410" width="60" height="40"/><y:NodeLabel>title</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::Task::completed">
+<data key="path">Code / Task / completed</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1230" y="490" width="60" height="40"/><y:NodeLabel>completed</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::Task::complete">
+<data key="path">Code / Task / complete</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1230" y="570" width="60" height="40"/><y:NodeLabel>complete</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::Task::id_">
+<data key="path">Code / Task / id_</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1230" y="650" width="60" height="40"/><y:NodeLabel>id_</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::Task::title_">
+<data key="path">Code / Task / title_</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1230" y="730" width="60" height="40"/><y:NodeLabel>title_</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::Task::completed_">
+<data key="path">Code / Task / completed_</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1230" y="810" width="60" height="40"/><y:NodeLabel>completed_</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+</graph>
+</node>
+<node id="Code::TaskRepository" yfiles.foldertype="group">
+<data key="path">Code / TaskRepository</data>
+<data key="kind">class</data>
+<data key="is_problematic">true</data>
+<data key="problematic">[&quot;Class &apos;TaskRepository&apos; should be derived from abstract interface&quot;]</data>
+<data key="d0"><y:ProxyAutoBoundsNode><y:Realizers active="0"><y:GroupNode><y:Geometry x="940" y="160" width="180" height="460"/><y:NodeLabel>TaskRepository</y:NodeLabel><y:Shape type="roundrectangle"/><y:State closed="false"/></y:GroupNode></y:Realizers></y:ProxyAutoBoundsNode></data>
+<graph id="g18" edgedefault="directed">
+<node id="Code::TaskRepository::~TaskRepository">
+<data key="path">Code / TaskRepository / ~TaskRepository</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="970" y="190" width="60" height="40"/><y:NodeLabel>~TaskRepository</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::TaskRepository::add" yfiles.foldertype="group">
+<data key="path">Code / TaskRepository / add</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ProxyAutoBoundsNode><y:Realizers active="0"><y:GroupNode><y:Geometry x="970" y="270" width="120" height="100"/><y:NodeLabel>add</y:NodeLabel><y:Shape type="roundrectangle"/><y:State closed="false"/></y:GroupNode></y:Realizers></y:ProxyAutoBoundsNode></data>
+<graph id="g20" edgedefault="directed">
+<node id="Code::TaskRepository::add::title">
+<data key="path">Code / TaskRepository / add / title</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1000" y="300" width="60" height="40"/><y:NodeLabel>title</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+</graph>
+</node>
+<node id="Code::TaskRepository::all">
+<data key="path">Code / TaskRepository / all</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="970" y="410" width="60" height="40"/><y:NodeLabel>all</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::TaskRepository::complete" yfiles.foldertype="group">
+<data key="path">Code / TaskRepository / complete</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ProxyAutoBoundsNode><y:Realizers active="0"><y:GroupNode><y:Geometry x="970" y="490" width="120" height="100"/><y:NodeLabel>complete</y:NodeLabel><y:Shape type="roundrectangle"/><y:State closed="false"/></y:GroupNode></y:Realizers></y:ProxyAutoBoundsNode></data>
+<graph id="g23" edgedefault="directed">
+<node id="Code::TaskRepository::complete::id">
+<data key="path">Code / TaskRepository / complete / id</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1000" y="520" width="60" height="40"/><y:NodeLabel>id</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+</graph>
+</node>
+</graph>
+</node>
+<node id="Code::test_task_storage_adds_and_completes_tasks" yfiles.foldertype="group">
+<data key="path">Code / test_task_storage_adds_and_completes_tasks</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ProxyAutoBoundsNode><y:Realizers active="0"><y:GroupNode><y:Geometry x="340" y="0" width="120" height="180"/><y:NodeLabel>test_task_storage_adds_and_completes_tasks</y:NodeLabel><y:Shape type="roundrectangle"/><y:State closed="false"/></y:GroupNode></y:Realizers></y:ProxyAutoBoundsNode></data>
+<graph id="g25" edgedefault="directed">
+<node id="Code::test_task_storage_adds_and_completes_tasks::storage">
+<data key="path">Code / test_task_storage_adds_and_completes_tasks / storage</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="370" y="30" width="60" height="40"/><y:NodeLabel>storage</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::test_task_storage_adds_and_completes_tasks::task">
+<data key="path">Code / test_task_storage_adds_and_completes_tasks / task</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="370" y="110" width="60" height="40"/><y:NodeLabel>task</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+</graph>
+</node>
+<node id="Code::setup">
+<data key="path">Code / setup</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="0" y="0" width="60" height="40"/><y:NodeLabel>setup</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::loop">
+<data key="path">Code / loop</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="340" y="220" width="60" height="40"/><y:NodeLabel>loop</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::task_storage">
+<data key="path">Code / task_storage</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="340" y="300" width="60" height="40"/><y:NodeLabel>task_storage</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::main" yfiles.foldertype="group">
+<data key="path">Code / main</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ProxyAutoBoundsNode><y:Realizers active="0"><y:GroupNode><y:Geometry x="0" y="80" width="260" height="260"/><y:NodeLabel>main</y:NodeLabel><y:Shape type="roundrectangle"/><y:State closed="false"/></y:GroupNode></y:Realizers></y:ProxyAutoBoundsNode></data>
+<graph id="g31" edgedefault="directed">
+<node id="Code::main::argc">
+<data key="path">Code / main / argc</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="30" y="110" width="60" height="40"/><y:NodeLabel>argc</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::main::argv">
+<data key="path">Code / main / argv</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="170" y="110" width="60" height="40"/><y:NodeLabel>argv</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::main::command">
+<data key="path">Code / main / command</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="30" y="190" width="60" height="40"/><y:NodeLabel>command</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::main::task">
+<data key="path">Code / main / task</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="30" y="270" width="60" height="40"/><y:NodeLabel>task</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+</graph>
+</node>
+<node id="Code::TaskStorage" yfiles.foldertype="group">
+<data key="path">Code / TaskStorage</data>
+<data key="kind">class</data>
+<data key="is_problematic">true</data>
+<data key="problematic">[&quot;Class &apos;TaskStorage&apos;: Derives must always be from abstract interfaces&quot;]</data>
+<data key="d0"><y:ProxyAutoBoundsNode><y:Realizers active="0"><y:GroupNode><y:Geometry x="540" y="160" width="320" height="540"/><y:NodeLabel>TaskStorage</y:NodeLabel><y:Shape type="roundrectangle"/><y:State closed="false"/></y:GroupNode></y:Realizers></y:ProxyAutoBoundsNode></data>
+<graph id="g36" edgedefault="directed">
+<node id="Code::TaskStorage::add" yfiles.foldertype="group">
+<data key="path">Code / TaskStorage / add</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ProxyAutoBoundsNode><y:Realizers active="0"><y:GroupNode><y:Geometry x="570" y="190" width="120" height="180"/><y:NodeLabel>add</y:NodeLabel><y:Shape type="roundrectangle"/><y:State closed="false"/></y:GroupNode></y:Realizers></y:ProxyAutoBoundsNode></data>
+<graph id="g37" edgedefault="directed">
+<node id="Code::TaskStorage::add::title">
+<data key="path">Code / TaskStorage / add / title</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="600" y="220" width="60" height="40"/><y:NodeLabel>title</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::TaskStorage::add::task">
+<data key="path">Code / TaskStorage / add / task</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="600" y="300" width="60" height="40"/><y:NodeLabel>task</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+</graph>
+</node>
+<node id="Code::TaskStorage::all">
+<data key="path">Code / TaskStorage / all</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="570" y="410" width="60" height="40"/><y:NodeLabel>all</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::TaskStorage::complete" yfiles.foldertype="group">
+<data key="path">Code / TaskStorage / complete</data>
+<data key="kind">function</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ProxyAutoBoundsNode><y:Realizers active="0"><y:GroupNode><y:Geometry x="570" y="490" width="120" height="180"/><y:NodeLabel>complete</y:NodeLabel><y:Shape type="roundrectangle"/><y:State closed="false"/></y:GroupNode></y:Realizers></y:ProxyAutoBoundsNode></data>
+<graph id="g41" edgedefault="directed">
+<node id="Code::TaskStorage::complete::id">
+<data key="path">Code / TaskStorage / complete / id</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="600" y="520" width="60" height="40"/><y:NodeLabel>id</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="Code::TaskStorage::complete::task">
+<data key="path">Code / TaskStorage / complete / task</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="600" y="600" width="60" height="40"/><y:NodeLabel>task</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+</graph>
+</node>
+<node id="Code::TaskStorage::tasks_">
+<data key="path">Code / TaskStorage / tasks_</data>
+<data key="kind">variable</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="770" y="190" width="60" height="40"/><y:NodeLabel>tasks_</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+</graph>
+</node>
+<node id="Code::storage_revision">
+<data key="path">Code / storage_revision</data>
+<data key="kind">variable</data>
+<data key="is_problematic">true</data>
+<data key="problematic">[&quot;It&apos;s not allowed to create global variables (&apos;storage_revision&apos;). Global variables create invisible coupling.&quot;]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="540" y="740" width="60" height="40"/><y:NodeLabel>storage_revision</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="RUN_TEST">
+<data key="path">RUN_TEST</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="340" y="460" width="60" height="40"/><y:NodeLabel>RUN_TEST</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="TEST_ASSERT_EQUAL">
+<data key="path">TEST_ASSERT_EQUAL</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="540" y="820" width="60" height="40"/><y:NodeLabel>TEST_ASSERT_EQUAL</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="TEST_ASSERT_TRUE">
+<data key="path">TEST_ASSERT_TRUE</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="540" y="900" width="60" height="40"/><y:NodeLabel>TEST_ASSERT_TRUE</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="TaskStorage::all::front">
+<data key="path">TaskStorage / all / front</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="540" y="980" width="60" height="40"/><y:NodeLabel>front</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="UNITY_BEGIN">
+<data key="path">UNITY_BEGIN</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="340" y="380" width="60" height="40"/><y:NodeLabel>UNITY_BEGIN</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="UNITY_END">
+<data key="path">UNITY_END</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="340" y="540" width="60" height="40"/><y:NodeLabel>UNITY_END</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="bool">
+<data key="path">bool</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1460" y="240" width="60" height="40"/><y:NodeLabel>bool</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="char">
+<data key="path">char</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="340" y="860" width="60" height="40"/><y:NodeLabel>char</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="int">
+<data key="path">int</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1460" y="80" width="60" height="40"/><y:NodeLabel>int</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="static_cast">
+<data key="path">static_cast</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="940" y="660" width="60" height="40"/><y:NodeLabel>static_cast</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="std::cerr">
+<data key="path">std / cerr</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="340" y="620" width="60" height="40"/><y:NodeLabel>cerr</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="std::cout">
+<data key="path">std / cout</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="340" y="700" width="60" height="40"/><y:NodeLabel>cout</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="std::move">
+<data key="path">std / move</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="940" y="820" width="60" height="40"/><y:NodeLabel>move</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="std::stoi">
+<data key="path">std / stoi</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="340" y="780" width="60" height="40"/><y:NodeLabel>stoi</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="std::string">
+<data key="path">std / string</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1460" y="160" width="60" height="40"/><y:NodeLabel>string</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="std::vector">
+<data key="path">std / vector</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="1200" y="920" width="60" height="40"/><y:NodeLabel>vector</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<node id="std%3A%3Avector&lt;Task&gt;::size">
+<data key="path">std::vector&lt;Task&gt; / size</data>
+<data key="kind">external</data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+<data key="d0"><y:ShapeNode><y:Geometry x="940" y="740" width="60" height="40"/><y:NodeLabel>size</y:NodeLabel><y:Shape type="ellipse"/></y:ShapeNode></data>
+</node>
+<edge source="Code::Task" target="Code::$FIXTURE/include/Task.h">
+<data key="kind">EncodedIn</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>EncodedIn</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::Task::Task::id" target="int">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::Task::Task::title" target="std::string">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::Task::id" target="int">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::Task::title" target="std::string">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::Task::completed" target="bool">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::Task::id_" target="int">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::Task::title_" target="std::string">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::Task::completed_" target="bool">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskRepository" target="Code::$FIXTURE/include/TaskRepository.h">
+<data key="kind">EncodedIn</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>EncodedIn</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskRepository::add" target="Code::Task">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskRepository::add::title" target="std::string">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskRepository::all" target="std::vector">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskRepository::all" target="Code::Task">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskRepository::complete" target="bool">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskRepository::complete::id" target="int">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="Code::$FIXTURE/test/test_task_storage/test_main.cpp">
+<data key="kind">EncodedIn</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>EncodedIn</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="Code::test_task_storage_adds_and_completes_tasks::storage">
+<data key="kind">Read</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Read</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="Code::TaskStorage::add">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="TEST_ASSERT_EQUAL">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="Code::test_task_storage_adds_and_completes_tasks::task">
+<data key="kind">Read</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Read</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="Code::Task::id">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="TEST_ASSERT_TRUE">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="Code::TaskStorage::complete">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="TEST_ASSERT_TRUE">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="Code::TaskStorage::all">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="TaskStorage::all::front">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="Code::Task::completed">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="Code::$FIXTURE/lib/TaskStorage/src/TaskStorage.cpp">
+<data key="kind">EncodedIn</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>EncodedIn</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="Code::Task">
+<data key="kind">composition</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>composition</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks" target="Code::TaskStorage">
+<data key="kind">composition</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>composition</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks::storage" target="Code::TaskStorage">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::test_task_storage_adds_and_completes_tasks::task" target="Code::Task">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::setup" target="UNITY_BEGIN">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::setup" target="RUN_TEST">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::setup" target="Code::test_task_storage_adds_and_completes_tasks">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::setup" target="UNITY_END">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::setup" target="Code::$FIXTURE/test/test_task_storage/test_main.cpp">
+<data key="kind">EncodedIn</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>EncodedIn</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::loop" target="Code::$FIXTURE/test/test_task_storage/test_main.cpp">
+<data key="kind">EncodedIn</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>EncodedIn</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::task_storage" target="Code::TaskStorage">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::task_storage" target="Code::$FIXTURE/src/main.cpp">
+<data key="kind">EncodedIn</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>EncodedIn</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main" target="std::cerr">
+<data key="kind">Read</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Read</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main" target="std::cout">
+<data key="kind">Read</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Read</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main" target="Code::task_storage">
+<data key="kind">Read</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Read</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main" target="Code::TaskStorage::add">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main" target="Code::Task::id">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main" target="Code::main::argv">
+<data key="kind">Read</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Read</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main" target="Code::TaskStorage::all">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main" target="std::cout">
+<data key="kind">Read</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Read</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main" target="Code::TaskStorage::complete">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main" target="std::stoi">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main" target="std::cerr">
+<data key="kind">Read</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Read</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main" target="int">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main" target="Code::$FIXTURE/src/main.cpp">
+<data key="kind">EncodedIn</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>EncodedIn</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main" target="Code::Task">
+<data key="kind">composition</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>composition</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main::argc" target="int">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main::argv" target="char">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main::command" target="std::string">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main::command" target="Code::main::argv">
+<data key="kind">Read</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Read</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::main::task" target="Code::Task">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage" target="Code::TaskRepository">
+<data key="kind">Depend</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Depend</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage" target="Code::$FIXTURE/lib/TaskStorage/include/TaskStorage.h">
+<data key="kind">EncodedIn</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>EncodedIn</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage" target="Code::$FIXTURE/lib/TaskStorage/src/TaskStorage.cpp">
+<data key="kind">EncodedIn</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>EncodedIn</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage" target="Code::TaskRepository">
+<data key="kind">inheritance</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>inheritance</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage" target="Code::Task">
+<data key="kind">composition</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>composition</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::add" target="Code::Task">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::add" target="static_cast">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::add" target="Code::TaskStorage::tasks_">
+<data key="kind">Read</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Read</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::add" target="std%3A%3Avector&lt;Task&gt;::size">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::add" target="std::move">
+<data key="kind">Call</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Call</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::add" target="Code::TaskStorage::add::title">
+<data key="kind">Read</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>Read</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::add" target="Code::Task">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::add::title" target="std::string">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::add::title" target="std::string">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::add::task" target="Code::Task">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::all" target="std::vector">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::all" target="Code::Task">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::all" target="std::vector">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::all" target="Code::Task">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::complete" target="bool">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::complete" target="bool">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::complete::id" target="int">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::complete::id" target="int">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::complete::task" target="Code::Task">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::tasks_" target="std::vector">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::TaskStorage::tasks_" target="Code::Task">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::storage_revision" target="int">
+<data key="kind">TypeRead</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>TypeRead</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+<edge source="Code::storage_revision" target="Code::$FIXTURE/lib/TaskStorage/src/TaskStorage.cpp">
+<data key="kind">EncodedIn</data>
+<data key="d1"><y:PolyLineEdge><y:Path sx="0.0" sy="0.0" tx="0.0" ty="0.0"/><y:LineStyle color="#999999" type="line" width="1.0"/><y:Arrows source="none" target="standard"/><y:EdgeLabel>EncodedIn</y:EdgeLabel><y:BendStyle smoothed="false"/></y:PolyLineEdge></data>
+<data key="is_problematic">false</data>
+<data key="problematic">[]</data>
+</edge>
+</graph>
+</graphml>
