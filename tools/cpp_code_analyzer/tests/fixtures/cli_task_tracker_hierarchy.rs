@@ -30,6 +30,58 @@ pub fn expected_task_header_hierarchy() -> HierarchyNode {
       .connection("TypeRead", ["bool"]))
 }
 
+pub fn expected_main_source_hierarchy() -> Vec<HierarchyNode> {
+  vec![
+    expected_main_source_global_var_hierarchy(),
+    expected_main_source_main_function_hierarchy()
+  ]
+}
+
+pub fn expected_main_source_global_var_hierarchy() -> HierarchyNode {
+  node("task_storage", "variable")
+    .connection("TypeRead", ["TaskStorage"])
+}
+
+pub fn expected_main_source_main_function_hierarchy() -> HierarchyNode {
+  node("main", "function")
+    .connection("Read", ["main", "argc"])
+    .connection("Read", ["std", "cerr"])
+    .connection("Read", ["main", "command"])
+    .connection("Read", ["main", "argc"])
+    .connection("Read", ["std", "cout"])
+    .connection("Read", ["task_storage"])
+    .connection("Call", ["task_storage", "add"])
+    .connection("Call", ["task_storage", "add", "id"])
+    .connection("Read", ["main", "argv"])
+    .connection("Read", ["main", "command"])
+    .connection("Read", ["task_storage"])
+    .connection("Call", ["task_storage", "all"])
+    .connection("Read", ["std", "cout"])
+    .connection("Read", ["main", "task"])
+    .connection("Call", ["main", "task", "id"])
+    .connection("Read", ["main", "task"])
+    .connection("Call", ["main", "task", "completed"])
+    .connection("Read", ["main", "task"])
+    .connection("Call", ["main", "task", "title"])
+    .connection("Read", ["main", "command"])
+    .connection("Read", ["main", "argc"])
+    .connection("Read", ["task_storage"])
+    .connection("Call", ["task_storage", "complete"])
+    .connection("Call", ["std", "stoi"])
+    .connection("Read", ["main", "argv"])
+    .connection("Read", ["std", "cerr"])
+    .connection("TypeRead", ["int"])
+    .child(node("argc", "variable")
+      .connection("TypeRead", ["int"]))
+    .child(node("argv", "variable")
+      .connection("TypeRead", ["char"]))
+    .child(node("command", "variable")
+      .connection("TypeRead", ["std", "string"])
+      .connection("Read", ["main", "argv"]))
+    .child(node("task", "variable")
+      .connection("TypeRead", ["Task"]))
+}
+
 // Helper functions
 
 fn node(name: &str, kind: &str) -> HierarchyNode {

@@ -20,6 +20,14 @@ fn builds_hierarchy_for_task_header() {
   assert_hierarchy(actual, &fixture.join("include/Task.h").to_string_lossy(), vec![expected_task_header_hierarchy()]);
 }
 
+#[test]
+fn builds_hierarchy_for_main_source() {
+  let fixture = fixture();
+  let actual = serde_json::to_value(visualize::ast_to_hierarchy(&[main_ast(&fixture)]).root()).unwrap();
+
+  assert_hierarchy(actual, &fixture.join("src/main.cpp").to_string_lossy(), expected_main_source_hierarchy());
+}
+
 fn fixture() -> PathBuf {
   PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/cli_task_tracker")
 }
