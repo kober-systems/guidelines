@@ -21,6 +21,13 @@ fn builds_hierarchy_for_task_header() {
 }
 
 #[test]
+fn builds_hierarchy_for_task_repository_header() {
+  let fixture = fixture();
+  let actual = serde_json::to_value(visualize::ast_to_hierarchy(&[include_task_repository_ast(&fixture)]).root()).unwrap();
+
+  assert_hierarchy(actual, &fixture.join("include/TaskRepository.h").to_string_lossy(), vec![expected_task_repository_header_hierarchy()]);
+}
+
 fn builds_hierarchy_for_main_source() {
   let fixture = fixture();
   let actual = serde_json::to_value(visualize::ast_to_hierarchy(&[main_ast(&fixture)]).root()).unwrap();

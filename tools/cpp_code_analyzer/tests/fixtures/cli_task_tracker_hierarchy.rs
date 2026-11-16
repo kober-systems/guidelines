@@ -30,6 +30,22 @@ pub fn expected_task_header_hierarchy() -> HierarchyNode {
       .connection("TypeRead", ["bool"]))
 }
 
+pub fn expected_task_repository_header_hierarchy() -> HierarchyNode {
+  node("TaskRepository", "class")
+    .child(node("~TaskRepository", "function"))
+    .child(node("add", "function")
+      .connection("TypeRead", ["Task"])
+      .child(node("title", "variable")
+        .connection("TypeRead", ["std", "string"])))
+    .child(node("all", "function")
+      .connection("TypeRead", ["std", "vector"])
+      .connection("TypeRead", ["Task"]))
+    .child(node("complete", "function")
+      .connection("TypeRead", ["bool"])
+      .child(node("id", "variable")
+        .connection("TypeRead", ["int"])))
+}
+
 pub fn expected_main_source_hierarchy() -> Vec<HierarchyNode> {
   vec![
     expected_main_source_global_var_hierarchy(),
