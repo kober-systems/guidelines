@@ -28,6 +28,15 @@ fn builds_hierarchy_for_task_repository_header() {
   assert_hierarchy(actual, &fixture.join("include/TaskRepository.h").to_string_lossy(), vec![expected_task_repository_header_hierarchy()]);
 }
 
+#[test]
+fn builds_hierarchy_for_task_storage_test_main() {
+  let fixture = fixture();
+  let actual = serde_json::to_value(visualize::ast_to_hierarchy(&[test_task_storage_main_ast(&fixture)]).root()).unwrap();
+
+  assert_hierarchy(actual, &fixture.join("test/test_task_storage/test_main.cpp").to_string_lossy(), expected_task_storage_test_main_hierarchy());
+}
+
+#[test]
 fn builds_hierarchy_for_main_source() {
   let fixture = fixture();
   let actual = serde_json::to_value(visualize::ast_to_hierarchy(&[main_ast(&fixture)]).root()).unwrap();

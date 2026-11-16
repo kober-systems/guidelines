@@ -46,6 +46,30 @@ pub fn expected_task_repository_header_hierarchy() -> HierarchyNode {
         .connection("TypeRead", ["int"])))
 }
 
+pub fn expected_task_storage_test_main_hierarchy() -> Vec<HierarchyNode> {
+  vec![
+    expected_task_storage_test_main_test_function_hierarchy(),
+    expected_task_storage_test_main_setup_hierarchy(),
+    expected_task_storage_test_main_loop_hierarchy(),
+  ]
+}
+
+pub fn expected_task_storage_test_main_test_function_hierarchy() -> HierarchyNode {
+  node("test_task_storage_adds_and_completes_tasks", "function")
+}
+
+pub fn expected_task_storage_test_main_setup_hierarchy() -> HierarchyNode {
+  node("setup", "function")
+    .connection("Call", ["UNITY_BEGIN"])
+    .connection("Call", ["RUN_TEST"])
+    .connection("Read", ["test_task_storage_adds_and_completes_tasks"])
+    .connection("Call", ["UNITY_END"])
+}
+
+pub fn expected_task_storage_test_main_loop_hierarchy() -> HierarchyNode {
+  node("loop", "function")
+}
+
 pub fn expected_main_source_hierarchy() -> Vec<HierarchyNode> {
   vec![
     expected_main_source_global_var_hierarchy(),
