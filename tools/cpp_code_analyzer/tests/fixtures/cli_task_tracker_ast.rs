@@ -2,6 +2,17 @@ use std::{fs, path::Path};
 
 use cpp_code_analyzer::ast::{AST, Class, Function, Kind::*, Reference::*, Variable};
 
+pub fn all_asts(fixture: &Path) -> Vec<AST> {
+    vec![
+        include_task_ast(fixture),
+        include_task_repository_ast(fixture),
+        test_task_storage_main_ast(fixture),
+        main_ast(fixture),
+        task_storage_header_ast(fixture),
+        task_storage_source_ast(fixture),
+    ]
+}
+
 pub fn include_task_ast(fixture: &Path) -> AST {
     AST {
         name: fixture.join("include/Task.h").to_string_lossy().into_owned(),

@@ -2,6 +2,82 @@ use std::path::Path;
 
 use ravioli_core::visualize::HierarchyNode;
 
+pub fn expected_project_hierarchy(fixture: &Path) -> HierarchyNode {
+  let task_header_file_name = hierarchy_file_name(fixture, "include/Task.h");
+  let task_repository_header_file_name = hierarchy_file_name(fixture, "include/TaskRepository.h");
+  let task_storage_test_file_name = hierarchy_file_name(fixture, "test/test_task_storage/test_main.cpp");
+  let main_source_file_name = hierarchy_file_name(fixture, "src/main.cpp");
+  let task_storage_header_file_name = hierarchy_file_name(fixture, "lib/TaskStorage/include/TaskStorage.h");
+  let task_storage_source_file_name = hierarchy_file_name(fixture, "lib/TaskStorage/src/TaskStorage.cpp");
+  let task_header_file = hierarchy_file(&task_header_file_name);
+  let task_repository_header_file = hierarchy_file(&task_repository_header_file_name);
+  let task_storage_test_file = hierarchy_file(&task_storage_test_file_name);
+  let main_source_file = hierarchy_file(&main_source_file_name);
+  let task_storage_header_file = hierarchy_file(&task_storage_header_file_name);
+  let task_storage_source_file = hierarchy_file(&task_storage_source_file_name);
+
+  // A source file alone cannot resolve members declared in the header. When
+  // all project ASTs are merged, retain reads to declarations but resolve calls
+  // to the receiver's declared type.
+  let task_storage_source = expected_task_storage_source_class_task_storage_hierarchy()
+    .replace_connection_target(&["tasks_"], &["TaskStorage", "tasks_"])
+    .replace_connection_target(&["tasks_", "size"], &["std::vector<Task>", "size"])
+    .replace_connection_target(&["TaskStorage", "add", "title"], &["title"])
+    .replace_connection_target(&["tasks_", "push_back"], &["std::vector<Task>", "push_back"])
+    .replace_connection_target(&["TaskStorage", "complete", "task", "id"], &["Task", "id"])
+    .replace_connection_target(&["TaskStorage", "complete", "id"], &["id"])
+    .replace_connection_target(&["TaskStorage", "complete", "task", "complete"], &["Task", "complete"])
+    .connection("EncodedIn", ["Code", task_storage_source_file_name.as_str()]);
+  let task_storage = expected_task_storage_header_hierarchy()
+    .connection("EncodedIn", ["Code", task_storage_header_file_name.as_str()])
+    .merge(task_storage_source).unwrap();
+
+  let task_storage_test = expected_task_storage_test_main_test_function_hierarchy()
+    .replace_connection_target(&["test_task_storage_adds_and_completes_tasks", "storage", "add"], &["TaskStorage", "add"])
+    .replace_connection_target(&["test_task_storage_adds_and_completes_tasks", "task", "id"], &["Task", "id"])
+    .replace_connection_target(&["test_task_storage_adds_and_completes_tasks", "storage", "complete"], &["TaskStorage", "complete"])
+    .replace_connection_target(&["test_task_storage_adds_and_completes_tasks", "storage", "all"], &["TaskStorage", "all"])
+    .replace_connection_target(&["test_task_storage_adds_and_completes_tasks", "storage", "all", "front"], &["TaskStorage", "all", "front"])
+    .replace_connection_target(&["test_task_storage_adds_and_completes_tasks", "storage", "all", "front", "completed"], &["TaskStorage", "all", "front", "completed"])
+    .connection("EncodedIn", ["Code", task_storage_test_file_name.as_str()])
+    .merge(
+      expected_task_storage_source_test_function_hierarchy()
+        .replace_connection_target(&["test_task_storage_adds_and_completes_tasks", "storage", "add"], &["TaskStorage", "add"])
+        .replace_connection_target(&["test_task_storage_adds_and_completes_tasks", "task", "id"], &["Task", "id"])
+        .replace_connection_target(&["test_task_storage_adds_and_completes_tasks", "storage", "complete"], &["TaskStorage", "complete"])
+        .replace_connection_target(&["test_task_storage_adds_and_completes_tasks", "storage", "all"], &["TaskStorage", "all"])
+        .replace_connection_target(&["test_task_storage_adds_and_completes_tasks", "storage", "all", "front"], &["TaskStorage", "all", "front"])
+        .replace_connection_target(&["test_task_storage_adds_and_completes_tasks", "storage", "all", "front", "completed"], &["TaskStorage", "all", "front", "completed"])
+        .connection("EncodedIn", ["Code", task_storage_source_file_name.as_str()])
+    ).unwrap();
+
+  let main_source = expected_main_source_main_function_hierarchy()
+    .replace_connection_target(&["task_storage", "add"], &["TaskStorage", "add"])
+    .replace_connection_target(&["task_storage", "add", "id"], &["TaskStorage", "add", "id"])
+    .replace_connection_target(&["task_storage", "all"], &["TaskStorage", "all"])
+    .replace_connection_target(&["main", "task", "id"], &["Task", "id"])
+    .replace_connection_target(&["main", "task", "completed"], &["Task", "completed"])
+    .replace_connection_target(&["main", "task", "title"], &["Task", "title"])
+    .replace_connection_target(&["task_storage", "complete"], &["TaskStorage", "complete"]);
+
+  HierarchyNode::new("Code", "root", 0)
+    .child(task_header_file)
+    .child(task_repository_header_file)
+    .child(task_storage_test_file)
+    .child(main_source_file)
+    .child(task_storage_header_file)
+    .child(task_storage_source_file)
+    .child(expected_task_header_hierarchy().connection("EncodedIn", ["Code", task_header_file_name.as_str()]))
+    .child(expected_task_repository_header_hierarchy().connection("EncodedIn", ["Code", task_repository_header_file_name.as_str()]))
+    .child(task_storage_test)
+    .child(expected_task_storage_test_main_setup_hierarchy().connection("EncodedIn", ["Code", task_storage_test_file_name.as_str()]))
+    .child(expected_task_storage_test_main_loop_hierarchy().connection("EncodedIn", ["Code", task_storage_test_file_name.as_str()]))
+    .child(expected_main_source_global_var_hierarchy().connection("EncodedIn", ["Code", main_source_file_name.as_str()]))
+    .child(main_source.connection("EncodedIn", ["Code", main_source_file_name.as_str()]))
+    .child(task_storage)
+    .child(expected_task_storage_source_global_var_hierarchy().connection("EncodedIn", ["Code", task_storage_source_file_name.as_str()]))
+}
+
 pub fn expected_task_header_hierarchy() -> HierarchyNode {
   node("Task", "class")
     .child(node("Task", "function")
@@ -223,6 +299,6 @@ fn hierarchy_file_name(fixture: &Path, relative_path: &str) -> String {
 }
 
 fn hierarchy_file(name: &str) -> HierarchyNode {
-  HierarchyNode::new(name, "file", 0)
+  HierarchyNode::new(name, "file", 1)
 }
 

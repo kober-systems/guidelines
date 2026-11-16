@@ -377,20 +377,21 @@ impl HierarchyNode {
     self
   }
 
-  pub fn merge(&mut self, other: Self) -> Result<(), String> {
+  pub fn merge(mut self, other: Self) -> Result<Self, String> {
     if self.name != other.name {
       return Err(format!("cannot merge nodes with different names: {} and {}", self.name, other.name));
     }
 
     self.connections.extend(other.connections);
     for other_child in other.children {
-      if let Some(child) = self.children.iter_mut().find(|child| child.name == other_child.name) {
-        child.merge(other_child)?;
+      if let Some(index) = self.children.iter().position(|child| child.name == other_child.name) {
+        let child = self.children.remove(index);
+        self.children.insert(index, child.merge(other_child)?);
       } else {
         self.children.push(other_child);
       }
     }
-    Ok(())
+    Ok(self)
   }
 
   pub fn replace_connection_target(mut self, from: &[&str], to: &[&str]) -> Self {
@@ -434,6 +435,7 @@ impl AstHierarchy {
 #[derive(Debug, Default)]
 struct DeclarationIndex {
   by_scope: BTreeMap<Vec<String>, BTreeMap<String, Vec<NodeId>>>,
+  types_by_path: BTreeMap<Vec<String>, String>,
 }
 
 impl DeclarationIndex {
@@ -467,12 +469,22 @@ impl DeclarationIndex {
       current_scope = &current_scope[..current_scope.len() - 1];
     }
   }
+
+  fn type_for_path(&self, path: &[String]) -> Option<&str> {
+    self.types_by_path.get(path).map(String::as_str)
+  }
 }
 
 fn build_declaration_index(ast: &[AST]) -> DeclarationIndex {
   let mut index = DeclarationIndex::default();
   for node in ast {
     index_declarations(node, &node.name, &[], &mut index);
+  }
+  // Type-based call resolution is a project-level operation. A standalone
+  // file retains its syntactic receiver path because declarations may be
+  // supplied by another translation unit or header.
+  if ast.len() == 1 {
+    index.types_by_path.clear();
   }
   index
 }
@@ -488,6 +500,11 @@ fn index_declarations(node: &AST, file_path: &str, scope: &[String], index: &mut
       let declaration_scope = declaration_scope(node, scope);
       let id = declaration_id(file_path, &declaration_scope, node);
       index.insert(&declaration_scope, &node.name, id);
+      if let Some(type_name) = declaration_type_name(node) {
+        let mut path = declaration_scope.clone();
+        path.push(node.name.clone());
+        index.types_by_path.entry(path).or_insert(type_name);
+      }
 
       let mut child_scope = declaration_scope;
       child_scope.push(node.name.clone());
@@ -507,6 +524,16 @@ fn declaration_scope(node: &AST, scope: &[String]) -> Vec<String> {
     }
   }
   declaration_scope
+}
+
+fn declaration_type_name(node: &AST) -> Option<String> {
+  if !matches!(&node.kind, Kind::Variable(_)) {
+    return None;
+  }
+  node.dependencies.iter().find_map(|dependency| {
+    matches!(&dependency.kind, Kind::Reference(Reference::TypeRead))
+      .then(|| dependency.name.clone())
+  })
 }
 
 fn declaration_id(file_path: &str, scope: &[String], node: &AST) -> NodeId {
@@ -582,8 +609,9 @@ pub fn ast_to_hierarchy(ast: &[AST]) -> AstHierarchy {
 }
 
 fn merge_hierarchy_node(nodes: &mut Vec<HierarchyNode>, node: HierarchyNode) {
-  if let Some(existing) = nodes.iter_mut().find(|existing| existing.name == node.name) {
-    existing.merge(node).expect("nodes with the same name should merge");
+  if let Some(index) = nodes.iter().position(|existing| existing.name == node.name) {
+    let existing = nodes.remove(index);
+    nodes.insert(index, existing.merge(node).expect("nodes with the same name should merge"));
   } else {
     nodes.push(node);
   }
@@ -740,8 +768,13 @@ fn collect_hierarchy_connections(
       }
       Kind::Reference(kind) => {
         let to = if matches!(kind, Reference::Call) {
-          receiver.map(|path| path.iter().cloned().chain(std::iter::once(node.name.clone())).collect())
-            .unwrap_or_else(|| hierarchy_reference_path(scope, &node.name, declarations))
+          receiver.map(|path| {
+            if let Some(type_name) = declarations.type_for_path(path) {
+              vec![type_name.to_string(), node.name.clone()]
+            } else {
+              path.iter().cloned().chain(std::iter::once(node.name.clone())).collect()
+            }
+          }).unwrap_or_else(|| hierarchy_reference_path(scope, &node.name, declarations))
         } else {
           hierarchy_reference_path(scope, &node.name, declarations)
         };
@@ -1107,15 +1140,15 @@ mod tests {
 
   #[test]
   fn hierarchy_node_merge_combines_connections_and_matching_children() {
-    let mut task = HierarchyNode::new("Task", "class", 1)
+    let task = HierarchyNode::new("Task", "class", 1)
       .connection("EncodedIn", ["Task.h"])
-      .child(HierarchyNode::new("id", "variable", 1).connection("TypeRead", ["int"]));
-    task.merge(
-      HierarchyNode::new("Task", "class", 1)
-        .connection("EncodedIn", ["Task.cpp"])
-        .child(HierarchyNode::new("id", "variable", 1).connection("Read", ["value"]))
-        .child(HierarchyNode::new("title", "variable", 1)),
-    ).unwrap();
+      .child(HierarchyNode::new("id", "variable", 1).connection("TypeRead", ["int"]))
+      .merge(
+        HierarchyNode::new("Task", "class", 1)
+          .connection("EncodedIn", ["Task.cpp"])
+          .child(HierarchyNode::new("id", "variable", 1).connection("Read", ["value"]))
+          .child(HierarchyNode::new("title", "variable", 1)),
+      ).unwrap();
 
     assert_eq!(serde_json::to_value(task).unwrap(), serde_json::json!({
       "name": "Task", "kind": "class", "value": 1,
@@ -1138,7 +1171,7 @@ mod tests {
 
   #[test]
   fn hierarchy_node_merge_rejects_different_names() {
-    let mut task = HierarchyNode::new("Task", "class", 1);
+    let task = HierarchyNode::new("Task", "class", 1);
 
     assert!(task.merge(HierarchyNode::new("Other", "class", 1)).is_err());
   }

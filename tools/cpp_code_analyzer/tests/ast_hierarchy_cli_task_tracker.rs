@@ -60,6 +60,14 @@ fn builds_hierarchy_for_task_storage_source() {
   assert_hierarchy(actual, &fixture.join("lib/TaskStorage/src/TaskStorage.cpp").to_string_lossy(), expected_task_storage_source_hierarchy());
 }
 
+#[test]
+fn builds_hierarchy_for_whole_task_tracker_project() {
+  let fixture = fixture();
+  let actual = serde_json::to_value(visualize::ast_to_hierarchy(&all_asts(&fixture)).root()).unwrap();
+
+  assert_eq!(actual, serde_json::to_value(expected_project_hierarchy(&fixture)).unwrap());
+}
+
 fn fixture() -> PathBuf {
   PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/cli_task_tracker")
 }
