@@ -117,6 +117,77 @@ pub fn expected_task_storage_header_hierarchy() -> HierarchyNode {
       .connection("TypeRead", ["Task"]))
 }
 
+pub fn expected_task_storage_source_hierarchy() -> Vec<HierarchyNode> {
+  vec![
+  expected_task_storage_source_global_var_hierarchy(),
+  expected_task_storage_source_class_task_storage_hierarchy(),
+  expected_task_storage_source_test_function_hierarchy(),
+]
+}
+
+pub fn expected_task_storage_source_global_var_hierarchy() -> HierarchyNode {
+  node("storage_revision", "variable")
+    .connection("TypeRead", ["int"])
+}
+
+pub fn expected_task_storage_source_class_task_storage_hierarchy() -> HierarchyNode {
+  node("TaskStorage", "class")
+    .child(node("add", "function")
+      .connection("Call", ["static_cast"])
+      .connection("Read", ["tasks_"])
+      .connection("Call", ["tasks_", "size"])
+      .connection("Call", ["std", "move"])
+      .connection("Read", ["TaskStorage", "add", "title"])
+      .connection("Read", ["tasks_"])
+      .connection("Call", ["tasks_", "push_back"])
+      .connection("Read", ["TaskStorage", "add", "task"])
+      .connection("Read", ["TaskStorage", "add", "task"])
+      .connection("TypeRead", ["Task"])
+      .child(node("title", "variable")
+        .connection("TypeRead", ["std", "string"]))
+      .child(node("task", "variable")
+        .connection("TypeRead", ["Task"])))
+    .child(node("all", "function")
+      .connection("Read", ["tasks_"])
+      .connection("TypeRead", ["std", "vector"])
+      .connection("TypeRead", ["Task"]))
+    .child(node("complete", "function")
+      .connection("Read", ["tasks_"])
+      .connection("Read", ["TaskStorage", "complete", "task"])
+      .connection("Call", ["TaskStorage", "complete", "task", "id"])
+      .connection("Read", ["TaskStorage", "complete", "id"])
+      .connection("Read", ["TaskStorage", "complete", "task"])
+      .connection("Call", ["TaskStorage", "complete", "task", "complete"])
+      .connection("TypeRead", ["bool"])
+      .child(node("id", "variable")
+        .connection("TypeRead", ["int"]))
+      .child(node("task", "variable")
+        .connection("TypeRead", ["Task"])))
+}
+
+pub fn expected_task_storage_source_test_function_hierarchy() -> HierarchyNode {
+  node("test_task_storage_adds_and_completes_tasks", "function")
+    .connection("Read", ["test_task_storage_adds_and_completes_tasks", "storage"])
+    .connection("Call", ["test_task_storage_adds_and_completes_tasks", "storage", "add"])
+    .connection("Call", ["TEST_ASSERT_EQUAL"])
+    .connection("Read", ["test_task_storage_adds_and_completes_tasks", "task"])
+    .connection("Call", ["test_task_storage_adds_and_completes_tasks", "task", "id"])
+    .connection("Call", ["TEST_ASSERT_TRUE"])
+    .connection("Read", ["test_task_storage_adds_and_completes_tasks", "storage"])
+    .connection("Call", ["test_task_storage_adds_and_completes_tasks", "storage", "complete"])
+    .connection("Read", ["test_task_storage_adds_and_completes_tasks", "task"])
+    .connection("Call", ["test_task_storage_adds_and_completes_tasks", "task", "id"])
+    .connection("Call", ["TEST_ASSERT_TRUE"])
+    .connection("Read", ["test_task_storage_adds_and_completes_tasks", "storage"])
+    .connection("Call", ["test_task_storage_adds_and_completes_tasks", "storage", "all"])
+    .connection("Call", ["test_task_storage_adds_and_completes_tasks", "storage", "all", "front"])
+    .connection("Call", ["test_task_storage_adds_and_completes_tasks", "storage", "all", "front", "completed"])
+    .child(node("storage", "variable")
+      .connection("TypeRead", ["TaskStorage"]))
+    .child(node("task", "variable")
+      .connection("TypeRead", ["Task"]))
+}
+
 // Helper functions
 
 fn node(name: &str, kind: &str) -> HierarchyNode {
