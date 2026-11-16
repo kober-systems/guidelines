@@ -80,15 +80,8 @@ pub enum LintErrorTypes {
   AvoidInitMethods(String),
   ParserUnhandled(String),
   LintInstructionNotParseble(String),
-  // c++ specific errors without broader meaning
-  // for other languages
-  CppAbstractClassMissingDefaultDestructor(String),
-  CppAbstractClassMethodNotVirtual(String, String),
-  CppAbstractClassMethodMissingVirtualEnding(String, String),
-  CppDerivedClassMethodIsVirtual(String, String),
-  CppDerivedClassMethodHasVirtualEnding(String, String),
-  CppDerivesAlwaysPublic(String),
-  CppDerivesAlwaysFromAbstractInterfaces(String),
+  /// A diagnostic supplied by a language adapter.
+  LanguageSpecific { code: String, message: String },
 }
 
 impl Display for LintErrorTypes {
@@ -117,27 +110,7 @@ impl Display for LintErrorTypes {
       AvoidInitMethods(name) => {
         write!(f, "Class '{name}' should not provide an init function. Initialisation should be done in constructor.")
       },
-      CppAbstractClassMissingDefaultDestructor(class_name) => {
-        write!(f, "Abstract class '{class_name}' should provide a default destructor.")
-      },
-      CppAbstractClassMethodNotVirtual(class_name, function_code) => {
-        write!(f, "method '{function_code}' in abstract class '{class_name}' must be virtual")
-      },
-      CppAbstractClassMethodMissingVirtualEnding(class_name, function_code) => {
-        write!(f, "Abstract class '{class_name}': missing `= 0;` for method '{function_code}'")
-      },
-      CppDerivedClassMethodIsVirtual(class_name, function_name) => {
-        write!(f, "Derived class `{class_name}` must not define virtual functions ('{function_name}')")
-      },
-      CppDerivedClassMethodHasVirtualEnding(class_name, function_name) => {
-        write!(f, "Derived class '{class_name}' method '{function_name}' should not be pure virtual")
-      },
-      CppDerivesAlwaysPublic(class_name) => {
-        write!(f, "Class '{class_name}': Derives must always be public")
-      },
-      CppDerivesAlwaysFromAbstractInterfaces(class_name) => {
-        write!(f, "Class '{class_name}': Derives must always be from abstract interfaces")
-      },
+      LanguageSpecific { message, .. } => write!(f, "{message}"),
       LintInstructionNotParseble(comment) => {
         write!(f, "could not parse lint instruction in comment: {comment}")
       },

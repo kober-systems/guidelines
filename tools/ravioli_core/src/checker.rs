@@ -1,15 +1,25 @@
 use std::collections::{HashMap, HashSet};
 
-use crate::ast::{AST, Kind, Function, LintError, LintErrorTypes, Reference};
+use crate::ast::{AST, Kind, LintError, LintErrorTypes, Reference};
 
 pub fn check_global_codechunk(ast: Vec<AST>) -> Vec<LintError> {
+  check_global_codechunk_with(ast, |ast| ast)
+}
+
+/// Run language-specific checks after shared checks and before collecting diagnostics.
+pub fn check_global_codechunk_with(ast: Vec<AST>, check: impl FnOnce(Vec<AST>) -> Vec<AST>) -> Vec<LintError> {
+  check_global_codechunk_with_policy(ast, |_| false, check)
+}
+
+/// Check files using the adapter's entry-point policy and additional diagnostics.
+pub fn check_global_codechunk_with_policy(ast: Vec<AST>, has_entrypoint: impl Fn(&AST) -> bool, check: impl FnOnce(Vec<AST>) -> Vec<AST>) -> Vec<LintError> {
   let vars = get_scope(&ast);
   let source = TextFile {
     content: "".to_string(),
     file_path: "".to_string(),
   };
-  let ast = add_lint_errors_to_codechunk(ast, &vars);
-  error_message_from_global_codechunk(ast, &source, &vars)
+  let ast = add_lint_errors_to_codechunk(ast, &vars, &has_entrypoint);
+  error_message_from_global_codechunk(check(ast), &source, &vars)
 }
 
 fn error_message_from_global_codechunk(ast: Vec<AST>, code: &TextFile, vars: &InScope) -> Vec<LintError> {
@@ -22,6 +32,11 @@ fn error_message_from_global_codechunk(ast: Vec<AST>, code: &TextFile, vars: &In
 }
 
 pub fn add_lint_errors(ast: Vec<AST>) -> Vec<AST> {
+  add_lint_errors_with_policy(ast, |_| false)
+}
+
+/// Add shared diagnostics using the adapter's entry-point policy.
+pub fn add_lint_errors_with_policy(ast: Vec<AST>, has_entrypoint: impl Fn(&AST) -> bool) -> Vec<AST> {
   let vars = get_scope(&ast);
 
   ast.into_iter().map(|mut node| {
@@ -31,7 +46,7 @@ pub fn add_lint_errors(ast: Vec<AST>) -> Vec<AST> {
           content: content.clone(),
           file_path: node.name.clone(),
         };
-        let has_main_entrypoint = check_if_has_main_entrypoint(&node);
+        let has_main_entrypoint = has_entrypoint(&node);
         node.children = node.children.into_iter().map(|node| {
           add_lint_errors_for_node(node, &source, &vars, has_main_entrypoint)
         }).collect();
@@ -42,7 +57,7 @@ pub fn add_lint_errors(ast: Vec<AST>) -> Vec<AST> {
   }).collect()
 }
 
-fn add_lint_errors_to_codechunk(ast: Vec<AST>, vars: &InScope) -> Vec<AST> {
+fn add_lint_errors_to_codechunk(ast: Vec<AST>, vars: &InScope, has_entrypoint: &impl Fn(&AST) -> bool) -> Vec<AST> {
   ast.into_iter().map(|mut node| {
     match &node.kind {
       Kind::File { content } => {
@@ -50,7 +65,7 @@ fn add_lint_errors_to_codechunk(ast: Vec<AST>, vars: &InScope) -> Vec<AST> {
           content: content.clone(),
           file_path: node.name.clone(),
         };
-        let has_main_entrypoint = check_if_has_main_entrypoint(&node);
+        let has_main_entrypoint = has_entrypoint(&node);
         node.children = node.children.into_iter().map(|node| {
           add_lint_errors_for_node(node, &source, &vars, has_main_entrypoint)
         }).collect();
@@ -116,8 +131,6 @@ fn get_scope(ast: &Vec<AST>) -> InScope {
 
 fn check_abstract_class(node: &AST, class_name: &str, code: &TextFile) -> Vec<LintError> {
   let mut errors = vec![];
-  let mut has_default_destructor = false;
-
   for child in node.children.iter() {
     match &child.kind {
       Kind::Variable(vl) => {
@@ -136,11 +149,8 @@ fn check_abstract_class(node: &AST, class_name: &str, code: &TextFile) -> Vec<Li
           });
         }
       }
-      Kind::Function(fun) => {
-        if fun.is_virtual && child.name == format!("~{class_name}") {
-          has_default_destructor = true;
-        }
-        errors.append(&mut check_function_is_virtual(&child, &fun, class_name, code));
+      Kind::Function(_) => {
+        errors.append(&mut prohibit_init_function(child, class_name, code));
       },
       Kind::Type|Kind::Reference(_)|Kind::LintError(_) => (),
       Kind::Unhandled(element) => errors.push(LintError {
@@ -150,14 +160,6 @@ fn check_abstract_class(node: &AST, class_name: &str, code: &TextFile) -> Vec<Li
       }),
       _ => todo!("{:?}", child.kind),
     }
-  }
-
-  if !has_default_destructor {
-    errors.push(LintError {
-      kind: LintErrorTypes::CppAbstractClassMissingDefaultDestructor(class_name.to_string()),
-      range: node.range.clone(),
-      file_path: code.file_path.clone(),
-    });
   }
 
   errors
@@ -179,8 +181,8 @@ fn check_derived_class(node: AST, class_name: &str, code: &TextFile, vars: &InSc
         }
         child
       }
-      Kind::Function(fun) => {
-        errors.append(&mut check_function_is_not_virtual(&child, &fun, class_name, code));
+      Kind::Function(_) => {
+        errors.append(&mut prohibit_init_function(&child, class_name, code));
         add_lint_errors_for_function(child, |name| {
           let empty = HashSet::default();
           let class_vars = vars.namespaces.get(&node.name).unwrap_or(&empty);
@@ -209,76 +211,6 @@ fn check_derived_class(node: AST, class_name: &str, code: &TextFile, vars: &InSc
     });
   }
   node
-}
-
-fn check_derives(class: &AST, code: &TextFile) -> Vec<LintError> {
-  let mut errors = vec![];
-
-  let class_name = &class.name;
-  for derived_from in class.dependencies.iter() {
-    if !derived_from.name.starts_with("Abstract") {
-      errors.push(LintError {
-        kind: LintErrorTypes::CppDerivesAlwaysFromAbstractInterfaces(class_name.to_string()),
-        range: class.range.clone(),
-        file_path: code.file_path.clone(),
-      });
-    }
-  }
-
-  errors
-}
-
-fn check_function_is_virtual(field: &AST, fun: &Function, class_name: &str, code: &TextFile) -> Vec<LintError> {
-  let mut errors = vec![];
-
-  errors.append(&mut prohibit_init_function(field, class_name, code));
-
-  let function_code = code.content[field.range.start..field.range.end].to_string();
-  if !fun.is_virtual {
-    if !function_code.starts_with("virtual") {
-      errors.push(LintError {
-        kind: LintErrorTypes::CppAbstractClassMethodNotVirtual(class_name.to_string(), function_code.clone()),
-        range: field.range.clone(),
-        file_path: code.file_path.clone(),
-      });
-    }
-
-    if !function_code.replace(" ", "").ends_with("=0;") {
-      errors.push(LintError {
-        kind: LintErrorTypes::CppAbstractClassMethodMissingVirtualEnding(class_name.to_string(), function_code),
-        range: field.range.clone(),
-        file_path: code.file_path.clone(),
-      });
-    }
-  }
-
-  errors
-}
-
-fn check_function_is_not_virtual(field: &AST, fun: &Function, class_name: &str, code: &TextFile) -> Vec<LintError> {
-  let mut errors = vec![];
-
-  if !fun.is_virtual {
-    if field.name.starts_with("virtual") {
-      errors.push(LintError {
-        kind: LintErrorTypes::CppDerivedClassMethodIsVirtual(class_name.to_string(), field.name.clone()),
-        range: field.range.clone(),
-        file_path: code.file_path.clone(),
-      });
-    }
-
-    if field.name.replace(" ", "").ends_with("=0;") {
-      errors.push(LintError {
-        kind: LintErrorTypes::CppDerivedClassMethodHasVirtualEnding(class_name.to_string(), field.name.clone()),
-        range: field.range.clone(),
-        file_path: code.file_path.clone(),
-      });
-    }
-  }
-
-  errors.append(&mut prohibit_init_function(field, class_name, code));
-
-  errors
 }
 
 fn prohibit_init_function(field: &AST, class_name: &str, code: &TextFile) -> Vec<LintError> {
@@ -352,7 +284,6 @@ fn add_lint_errors_for_node(node: AST, code: &TextFile, vars: &InScope, has_main
           });
         }
       }
-      errors.append(&mut check_derives(&node, code));
     }
     Kind::Function(fun) => {
       node = match &fun.in_external_namespace {
@@ -528,29 +459,4 @@ struct InScope {
   pub namespaces: HashMap<String, HashSet<String>>
 }
 
-fn check_if_has_main_entrypoint(input: &AST) -> bool {
-  let mut has_setup = false;
-  let mut has_loop = false;
-  for node in input.children.iter() {
-    match node.kind {
-      Kind::Function(_) => match node.name.trim() {
-        "main" => {
-          return true;
-        }
-        "setup" => {
-          if has_loop { return true; }
-          has_setup = true;
-        }
-        "loop" => {
-          if has_setup { return true; }
-          has_loop = true;
-        }
-        _ => (),
-      }
-      _ => (),
-    }
-  }
-
-  false
-}
 

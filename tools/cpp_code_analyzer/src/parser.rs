@@ -1,5 +1,6 @@
 use ravioli_core::ast::{Class, Function, Kind, LintInstruction, LintErrorTypes, Reference, Variable, AST};
 use tree_sitter::{Node, Parser};
+use crate::diagnostic::CppLintErrorTypes;
 
 pub fn parse_cpp_chunc(name: &str, input: &str) -> AST {
   let mut parser = Parser::new();
@@ -201,7 +202,7 @@ fn extract_derives(fields: &Node, code: &str, class_name: &str) -> (Vec<AST>, Ve
       }),
       "access_specifier" => if &code[range.start..range.end] != "public" {
         errors.push(AST {
-          kind: Kind::LintError(LintErrorTypes::CppDerivesAlwaysPublic(class_name.to_string())),
+          kind: Kind::LintError(CppLintErrorTypes::CppDerivesAlwaysPublic(class_name.to_string()).into()),
           range: child.byte_range(),
           ..AST::default()
         });

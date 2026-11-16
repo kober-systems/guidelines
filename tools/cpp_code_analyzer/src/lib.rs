@@ -1,5 +1,6 @@
 pub mod parser;
 pub mod checker;
+pub mod diagnostic;
 pub mod fix;
 pub mod input;
 
@@ -12,7 +13,7 @@ pub fn analyze_cpp(input: &str) -> Vec<String> {
 pub fn analyze_cpp_errors(name: &str, input: &str) -> Vec<ast::LintError> {
   let ast = parser::parse_cpp_chunc(name, input);
 
-  ravioli_core::checker::check_global_codechunk(vec![ast])
+  checker::check_global_codechunk(vec![ast])
 }
 
 fn lints_to_strings(input: Vec<ast::LintError>) -> Vec<String> {
