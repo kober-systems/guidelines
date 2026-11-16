@@ -98,6 +98,25 @@ pub fn expected_main_source_main_function_hierarchy() -> HierarchyNode {
       .connection("TypeRead", ["Task"]))
 }
 
+pub fn expected_task_storage_header_hierarchy() -> HierarchyNode {
+  node("TaskStorage", "class")
+    .connection("Depend", ["TaskRepository"])
+    .child(node("add", "function")
+      .connection("TypeRead", ["Task"])
+      .child(node("title", "variable")
+        .connection("TypeRead", ["std", "string"])))
+    .child(node("all", "function")
+      .connection("TypeRead", ["std", "vector"])
+      .connection("TypeRead", ["Task"]))
+    .child(node("complete", "function")
+      .connection("TypeRead", ["bool"])
+      .child(node("id", "variable")
+        .connection("TypeRead", ["int"])))
+    .child(node("tasks_", "variable")
+      .connection("TypeRead", ["std", "vector"])
+      .connection("TypeRead", ["Task"]))
+}
+
 // Helper functions
 
 fn node(name: &str, kind: &str) -> HierarchyNode {
