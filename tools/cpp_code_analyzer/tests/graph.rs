@@ -10,8 +10,11 @@ fn html_visualization_embeds_graph_data() {
 
   let html = visualize::to_html(ast, "");
 
+  assert!(html.contains(r#"<script id="graph-data" type="application/json">{"edges":"#));
   assert!(html.contains("sample.cpp"));
   assert!(!html.contains("d3.json("));
+  assert!(!html.contains(r#"<base href="assets/">"#));
+  assert!(html.contains(r#"const graphData = document.getElementById("graph-data")"#));
 }
 
 #[test]

@@ -113,21 +113,17 @@ fn node_xml(id: usize, nodes: &[Node<'_>], node_problems: &BTreeMap<Vec<String>,
   out.push_str("</node>\n");
 }
 
-pub(super) fn export(ast: Vec<AST>, code: &str, full: bool) -> String {
-  let ast = if full { ast } else { crate::checker::filter_references_in_scope(ast) };
-  let ast = crate::checker::add_lint_errors(ast);
-  let hierarchy = ast_to_hierarchy(&ast);
-  let graph = remove_visual_noise(ast_to_graph(ast, code));
-  let mut node_problems: BTreeMap<Vec<String>, Vec<String>> = BTreeMap::new();
-  let hierarchy = attach_graph_connections(hierarchy, &graph);
-  for (id, entity) in &graph.nodes {
-    if let Some(path) = hierarchy.paths.get(id) {
-      let messages = node_problems.entry(path.to_vec()).or_default();
-      for message in &entity.problematic {
-        if !messages.contains(message) { messages.push(message.clone()); }
-      }
-    }
-  }
+type Edge = (usize, usize, String, bool, Vec<String>);
+
+struct Prepared<'a> {
+  nodes: Vec<Node<'a>>,
+  ids: BTreeMap<Vec<String>, usize>,
+  external: BTreeMap<Vec<String>, usize>,
+  edges: Vec<Edge>,
+  geometry: Vec<super::graphml_layout::Geometry>,
+}
+
+fn prepare(hierarchy: &AstHierarchy) -> Prepared<'_> {
   let mut nodes = vec![];
   collect(&hierarchy.root, None, vec![], &mut nodes);
   let mut ids: BTreeMap<Vec<String>, usize> = nodes.iter().enumerate().skip(1).map(|(i, n)| (n.path.clone(), i)).collect();
@@ -152,6 +148,49 @@ pub(super) fn export(ast: Vec<AST>, code: &str, full: bool) -> String {
   let dependencies: Vec<_> = edges.iter()
     .map(|(source, target, kind, _, _)| (*source, *target, kind == "TypeRead" || kind == "Call")).collect();
   let geometry = super::graphml_layout::calculate_prioritized(&parents, &dependencies);
+  Prepared { nodes, ids, external, edges, geometry }
+}
+
+pub(super) fn html_data(hierarchy: &AstHierarchy) -> serde_json::Value {
+  let prepared = prepare(hierarchy);
+  let mut nodes: Vec<_> = prepared.nodes.iter().enumerate().map(|(id, node)| {
+    let g = prepared.geometry[id];
+    serde_json::json!({"path": node.path, "name": node.data.name, "kind": node.data.kind,
+      "parent": node.parent, "x": g.x, "y": g.y, "width": g.width, "height": g.height})
+  }).collect();
+  for (path, id) in &prepared.external {
+    let g = prepared.geometry[*id];
+    nodes.push(serde_json::json!({"path": path, "name": path.last().map(String::as_str).unwrap_or("External"),
+      "kind": "external", "parent": 0, "x": g.x, "y": g.y, "width": g.width, "height": g.height, "id": id}));
+  }
+  // External IDs are assigned in discovery order, not path order.
+  let mut indexed = vec![serde_json::Value::Null; prepared.geometry.len()];
+  for (id, node) in nodes.drain(..).enumerate() {
+    let index = node.get("id").and_then(|v| v.as_u64()).map(|v| v as usize).unwrap_or(id);
+    indexed[index] = node;
+  }
+  let edges: Vec<_> = prepared.edges.iter().map(|(source, target, kind, _, problematic)|
+    serde_json::json!({"source": source, "target": target, "kind": kind, "problematic": problematic})).collect();
+  serde_json::json!({"nodes": indexed, "edges": edges})
+}
+
+pub(super) fn export(ast: Vec<AST>, code: &str, full: bool) -> String {
+  let ast = if full { ast } else { crate::checker::filter_references_in_scope(ast) };
+  let ast = crate::checker::add_lint_errors(ast);
+  let hierarchy = ast_to_hierarchy(&ast);
+  let graph = remove_visual_noise(ast_to_graph(ast, code));
+  let mut node_problems: BTreeMap<Vec<String>, Vec<String>> = BTreeMap::new();
+  let hierarchy = attach_graph_connections(hierarchy, &graph);
+  for (id, entity) in &graph.nodes {
+    if let Some(path) = hierarchy.paths.get(id) {
+      let messages = node_problems.entry(path.to_vec()).or_default();
+      for message in &entity.problematic {
+        if !messages.contains(message) { messages.push(message.clone()); }
+      }
+    }
+  }
+  let Prepared { nodes, ids, external, edges, geometry } = prepare(&hierarchy);
+  let max_id = geometry.len() - 1;
   let mut path_ids = vec![String::new(); max_id + 1];
   for (path, id) in &ids { path_ids[*id] = path_id(path); }
   let mut out = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<graphml xmlns=\"http://graphml.graphdrawing.org/xmlns\" xmlns:y=\"http://www.yworks.com/xml/graphml\">\n<key id=\"d0\" for=\"node\" yfiles.type=\"nodegraphics\"/>\n<key id=\"d1\" for=\"edge\" yfiles.type=\"edgegraphics\"/>\n<key id=\"path\" for=\"node\" attr.name=\"path\" attr.type=\"string\"/>\n<key id=\"kind\" for=\"all\" attr.name=\"kind\" attr.type=\"string\"/>\n<key id=\"is_problematic\" for=\"all\" attr.name=\"is_problematic\" attr.type=\"boolean\"/>\n<key id=\"problematic\" for=\"all\" attr.name=\"problematic\" attr.type=\"string\"/>\n<graph id=\"G\" edgedefault=\"directed\">\n");

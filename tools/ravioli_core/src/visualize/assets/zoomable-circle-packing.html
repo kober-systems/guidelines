@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Code graph</title>
+  <!--__ASSET_BASE__-->
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <style>
     :root { font-family: system-ui, sans-serif; color: #17212b; }
@@ -12,8 +13,8 @@
     h1 { margin: 0 0 .25rem; font-size: 1.5rem; }
     p { margin: 0 0 1rem; color: #52606d; }
     svg { width: 100%; height: auto; display: block; background: hsl(152 80% 80%); border-radius: .5rem; cursor: pointer; }
-    circle { stroke: hsl(152 65% 25%); transition: stroke .15s; }
-    circle:hover { stroke: #17212b; stroke-width: 2px; }
+    .node { stroke: hsl(152 65% 25%); transition: stroke .15s; }
+    .node:hover { stroke: #17212b; stroke-width: 2px; }
     .connection { fill: none; stroke: hsl(152 65% 25% / .7); stroke-width: 1.5px; pointer-events: none; }
     .connection.problematic { stroke: #b42318; stroke-width: 3px; }
     text { font: 12px system-ui, sans-serif; pointer-events: none; text-anchor: middle; }
@@ -23,10 +24,19 @@
   <main>
     <h1>Code graph</h1>
     <p>Click a group to zoom in; click the background to return to the overview.</p>
-    <button id="export-graphml" type="button">Export GraphML</button>
     <div id="chart"></div>
   </main>
-  <script id="graph-data" type="application/json">/*__GRAPH_DATA__*/</script>
-  <script src="assets/zoomable-circle-packing.js"></script>
+  <script id="graph-data" type="application/json">
+    {
+      "nodes": [
+        { "path": ["Code"], "name": "Code", "kind": "root", "parent": null, "x": 0, "y": 0, "width": 290, "height": 100 },
+        { "path": ["Code", "Task"], "name": "Task", "kind": "class", "parent": 0, "x": 0, "y": 0, "width": 120, "height": 100 },
+        { "path": ["Code", "Task", "id"], "name": "id", "kind": "function", "parent": 1, "x": 30, "y": 30, "width": 60, "height": 40 },
+        { "path": ["Code", "Task.h"], "name": "Task.h", "kind": "file", "parent": 0, "x": 200, "y": 0, "width": 60, "height": 40 }
+      ],
+      "edges": [{ "source": 1, "target": 3, "kind": "EncodedIn", "problematic": [] }]
+    }
+  </script>
+  <script src="zoomable-circle-packing.js"></script>
 </body>
 </html>

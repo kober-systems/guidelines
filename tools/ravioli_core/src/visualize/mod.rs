@@ -117,13 +117,28 @@ fn to_html_with_references(ast: Vec<AST>, code: &str, full: bool) -> String {
   let hierarchy = ast_to_hierarchy(&ast);
   let graph = remove_visual_noise(ast_to_graph(ast, code));
   let hierarchy = attach_graph_connections(hierarchy, &graph);
-  let data = serde_json::to_string(&hierarchy.root)
+  let data = serde_json::to_string(&graphml_export::html_data(&hierarchy))
     .expect("hierarchy data should always be serializable")
     .replace('<', "\\u003c")
     .replace('>', "\\u003e")
     .replace('&', "\\u0026");
 
-  include_str!("assets/zoomable-circle-packing.html").replace("/*__GRAPH_DATA__*/", &data)
+  let template = include_str!("assets/zoomable-circle-packing.html")
+    .replace("<!--__ASSET_BASE__-->", "")
+    .replace("<script src=\"zoomable-circle-packing.js\"></script>",
+      &format!("<script>\n{}\n</script>", include_str!("assets/zoomable-circle-packing.js")));
+  replace_html_graph_data(&template, &data)
+}
+
+fn replace_html_graph_data(template: &str, data: &str) -> String {
+  const DATA_SCRIPT: &str = "<script id=\"graph-data\"";
+  let mut start = template.find(DATA_SCRIPT)
+    .expect("HTML template must contain the graph-data script");
+  start += template[start..].find('>').expect("graph-data script must have an opening tag") + 1;
+  let end = start + template[start..].find("</script>")
+    .expect("graph-data script must have a closing tag");
+
+  format!("{}{}{}", &template[..start], data, &template[end..])
 }
 
 pub fn visualize(ast: Vec<AST>, code: &str) -> String {
@@ -1058,11 +1073,22 @@ mod tests {
   use super::*;
 
   #[test]
-  fn html_export_loads_its_script_from_the_assets_folder() {
+  fn html_template_data_replacement_ignores_the_preview_fixture() {
+    let template = r#"<script id="graph-data" type="application/json">{"name":"Preview"}</script>"#;
+
+    assert_eq!(
+      replace_html_graph_data(template, r#"{"name":"Generated"}"#),
+      r#"<script id="graph-data" type="application/json">{"name":"Generated"}</script>"#,
+    );
+  }
+
+  #[test]
+  fn html_export_embeds_its_renderer() {
     let html = to_html(vec![], "");
 
-    assert!(html.contains("<script src=\"assets/zoomable-circle-packing.js\"></script>"));
-    assert!(html.contains("<script id=\"graph-data\" type=\"application/json\">{\"name\":\"Code\""));
+    assert!(!html.contains("<base href=\"assets/\">"));
+    assert!(html.contains("const graphData = document.getElementById(\"graph-data\")"));
+    assert!(html.contains("<script id=\"graph-data\" type=\"application/json\">{\"edges\":"));
     assert!(!html.contains("function graphmlFromHierarchy"));
   }
 
