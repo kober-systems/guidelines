@@ -30,12 +30,25 @@ pub struct Class {
 #[derive(Debug, PartialEq, Clone)]
 pub struct Variable {
   pub is_const: bool,
+  /// Boundary accessibility of this declaration.
+  ///
+  /// This is an analyzer-level convention, not necessarily the source
+  /// language's native access-control terminology:
+  ///
+  /// - `"public"`: exposed through the enclosing construct's interface.
+  ///   Examples: global declarations and function parameters.
+  /// - `"private"`: implementation detail of the enclosing construct.
+  ///   Examples: local variables and private members.
+  ///
+  /// Language adapters may map language-specific restricted access (for
+  /// example C++ `protected`) once its generic analyzer semantics are defined.
   pub visibility: String,
 }
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct Function {
   pub is_virtual: bool,
+  /// See [`Variable::visibility`] for the analyzer-level visibility convention.
   pub visibility: String,
   pub in_external_namespace: Option<String>,
 }
