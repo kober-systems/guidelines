@@ -507,13 +507,14 @@ fn get_vars_in_scope(input: &AST) -> HashSet<String> {
 }
 
 fn get_constants_in_scope(input: &AST) -> HashSet<String> {
-  input.children.iter().filter_map(|node| match node.kind {
-    Kind::Variable(ref v) => if v.is_const {
-      Some(node.name.trim().to_string())
-    } else {
-      None
+  input.children.iter().flat_map(|node| match node.kind {
+    Kind::Variable(ref v) if v.is_const => {
+      HashSet::from([node.name.trim().to_string()])
     }
-    _ => None,
+    Kind::Type => get_constants_in_scope(node).into_iter().flat_map(|name| {
+      [name.clone(), format!("{}::{name}", node.name)].into_iter()
+    }).collect(),
+    _ => HashSet::new(),
   }).collect()
 }
 

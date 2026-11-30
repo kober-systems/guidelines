@@ -890,25 +890,18 @@ fn extract_param(node: &Node, code: &str) -> Vec<AST> {
 }
 
 fn parse_enum(node: &Node, code: &str) -> Vec<AST> {
-  let mut children = vec![];
   let mut name = "";
+  let mut variants = vec![];
+  let mut errors = vec![];
 
   for idx in 0..node.child_count() as u32 {
     let child = node.child(idx).unwrap();
     let range = child.byte_range();
     match child.kind() {
-      "type_identifier" => {
-        name = &code[range.start..range.end];
-        children.push(AST {
-          name: name.to_string(),
-          kind: Kind::Type,
-          range: node.byte_range(),
-          ..AST::default()
-        })
-      },
+      "type_identifier" => name = &code[range.start..range.end],
       "enum"|"class"|";" => (),
-      "enumerator_list" => children.append(&mut parse_enum_variant(&child, code, name)),
-      _ => children.push(AST {
+      "enumerator_list" => variants.append(&mut parse_enum_variant(&child, code)),
+      _ => errors.push(AST {
         kind: Kind::Unhandled(format!("parse_enum: {}", child.to_sexp())),
         range,
         ..AST::default()
@@ -916,10 +909,17 @@ fn parse_enum(node: &Node, code: &str) -> Vec<AST> {
     }
   }
 
-  children
+  variants.append(&mut errors);
+  vec![AST {
+    name: name.to_string(),
+    kind: Kind::Type,
+    children: variants,
+    range: node.byte_range(),
+    ..AST::default()
+  }]
 }
 
-fn parse_enum_variant(node: &Node, code: &str, namespace: &str) -> Vec<AST> {
+fn parse_enum_variant(node: &Node, code: &str) -> Vec<AST> {
   let mut children = vec![];
 
   for idx in 0..node.child_count() as u32 {
@@ -928,23 +928,13 @@ fn parse_enum_variant(node: &Node, code: &str, namespace: &str) -> Vec<AST> {
     match child.kind() {
       "enumerator" => {
         let variant_name = get_variable_name(&child, code);
-        let qualified_name = format!("{namespace}::{variant_name}");
         children.push(AST {
           name: variant_name,
           kind: Kind::Variable(Variable {
             is_const: true,
             visibility: "public".to_string(),
           }),
-          range: range.clone(),
-          ..AST::default()
-        });
-        children.push(AST {
-          name: qualified_name,
-          kind: Kind::Variable(Variable {
-            is_const: true,
-            visibility: "public".to_string(),
-          }),
-          range: range,
+          range,
           ..AST::default()
         });
       },
