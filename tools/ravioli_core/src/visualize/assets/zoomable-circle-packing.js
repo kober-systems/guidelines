@@ -76,6 +76,43 @@
   hitLines.append("title").text((edge) => edge.kind);
 
   const enabledTypes = new Set(data.edges.map((edge) => edge.kind));
+  const impactDepth = document.getElementById("impact-depth");
+  for (let depth = 2; depth < nodes.length; depth++) {
+    const option = document.createElement("option");
+    option.value = String(depth);
+    option.textContent = String(depth);
+    impactDepth.append(option);
+  }
+  let hoveredNode = null;
+  const highlightImpact = () => {
+    if (hoveredNode === null) return;
+    const limit = impactDepth.value === "all" ? Infinity : Number(impactDepth.value);
+    const visited = new Set([hoveredNode]);
+    const highlightedEdges = new Set();
+    let frontier = [hoveredNode];
+    for (let depth = 0; depth < limit && frontier.length; depth++) {
+      const next = [];
+      for (const edge of data.edges) {
+        if (!enabledTypes.has(edge.kind) || !frontier.includes(edge.source)) continue;
+        highlightedEdges.add(edge);
+        if (!visited.has(edge.target)) {
+          visited.add(edge.target);
+          next.push(edge.target);
+        }
+      }
+      frontier = next;
+    }
+    edges.classed("connection-highlight", (edge) => highlightedEdges.has(edge));
+    svg.selectAll(".node").classed("node-highlight", (node) => visited.has(nodes.indexOf(node)));
+  };
+  svg.selectAll(".node")
+    .on("mouseenter", (_event, node) => { hoveredNode = nodes.indexOf(node); highlightImpact(); })
+    .on("mouseleave", () => {
+      hoveredNode = null;
+      edges.classed("connection-highlight", false);
+      svg.selectAll(".node").classed("node-highlight", false);
+    });
+  impactDepth.addEventListener("change", highlightImpact);
   const filters = document.getElementById("connection-filters");
   const updateConnectionVisibility = () => {
     const display = (edge) => enabledTypes.has(edge.kind) ? null : "none";
@@ -83,6 +120,7 @@
     hitLines.style("display", display);
     svg.selectAll(".node").classed("node-highlight", false);
     label.style("display", "none");
+    highlightImpact();
   };
   for (const kind of [...enabledTypes].sort()) {
     const filter = document.createElement("label");

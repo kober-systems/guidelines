@@ -37,6 +37,9 @@ fn html_uses_graphml_geometry() {
   assert!(html.contains("id=\"connection-filters\""));
   assert!(html.contains("input.checked = true"));
   assert!(html.contains("updateConnectionVisibility"));
+  assert!(html.contains("id=\"impact-depth\"><option value=\"all\">All</option><option value=\"1\" selected>1</option>"));
+  assert!(html.contains("highlightImpact"));
+  assert!(html.contains("impactDepth.value"));
 }
 
 #[test]
