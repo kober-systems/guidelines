@@ -22,6 +22,20 @@ test('connection filters hide and restore the edge', async ({ page }) => {
   await expect(edge).toBeVisible();
 });
 
+test('hover highlights outgoing impact and direction changes it', async ({ page }) => {
+  await page.goto('/generated.html');
+  const widget = page.locator('rect.node').filter({ has: page.locator('title', { hasText: 'Name: Widget' }) });
+  const box = await widget.boundingBox();
+  const position = { x: box.width * 0.15, y: box.height * 0.15 };
+  await widget.hover({ position });
+  await expect(page.locator('.connection')).toHaveClass(/connection-highlight/);
+  await expect(page.locator('.node-highlight')).toHaveCount(3);
+  await page.selectOption('#impact-direction', 'used-by');
+  // The mouse may move to the select; return to the node before asserting.
+  await widget.hover({ position });
+  await expect(page.locator('.connection')).not.toHaveClass(/connection-highlight/);
+});
+
 test('impact depth limits how far connections are highlighted', async ({ page }) => {
   // Use a chain long enough to distinguish one hop, two hops and all hops.
   // Keep the generated HTML and renderer; replace only its graph data.
