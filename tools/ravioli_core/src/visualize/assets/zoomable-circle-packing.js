@@ -31,10 +31,65 @@
   };
   svg.attr("viewBox", bounds(root));
   const zoom = (event, node) => {
+    if (suppressClick) { suppressClick = false; event.stopPropagation(); return; }
     event.stopPropagation();
     svg.transition().duration(event.altKey ? 7500 : 750).attr("viewBox", bounds(node));
   };
-  svg.on("click", (event) => zoom(event, root));
+  let gesture = null;
+  let suppressClick = false;
+  const element = svg.node();
+  const currentView = () => {
+    const view = element.viewBox.baseVal;
+    return [view.x, view.y, view.width, view.height];
+  };
+  const point = (event, matrix) => new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix);
+  const selection = svg.append("rect").attr("class", "zoom-selection").style("display", "none");
+  svg.on("click", (event) => {
+    if (suppressClick) { suppressClick = false; event.stopPropagation(); return; }
+    zoom(event, root);
+  });
+  svg.on("wheel.diagram", (event) => {
+    event.preventDefault();
+    svg.interrupt();
+    const [x, y, width, height] = currentView();
+    const anchor = point(event, element.getScreenCTM().inverse());
+    const scale = Math.exp(Math.max(-2, Math.min(2, event.deltaY * 0.001)));
+    svg.attr("viewBox", [anchor.x + (x - anchor.x) * scale, anchor.y + (y - anchor.y) * scale, width * scale, height * scale].join(" "));
+  }, { passive: false });
+  svg.on("pointerdown.diagram", (event) => {
+    if (event.button !== 0 || (event.target !== element && !event.shiftKey)) return;
+    suppressClick = false;
+    svg.interrupt();
+    const matrix = element.getScreenCTM().inverse();
+    gesture = { start: point(event, matrix), matrix, view: currentView(), x: event.clientX, y: event.clientY, area: event.shiftKey, moved: false };
+    element.setPointerCapture(event.pointerId);
+  });
+  svg.on("pointermove.diagram", (event) => {
+    if (!gesture) return;
+    if (Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 4) gesture.moved = true;
+    if (!gesture.moved) return;
+    const p = point(event, gesture.matrix), dx = p.x - gesture.start.x, dy = p.y - gesture.start.y;
+    if (gesture.area) {
+      selection.raise().style("display", null).attr("x", Math.min(p.x, gesture.start.x)).attr("y", Math.min(p.y, gesture.start.y))
+        .attr("width", Math.abs(dx)).attr("height", Math.abs(dy));
+    } else {
+      const [x, y, width, height] = gesture.view;
+      svg.attr("viewBox", [x - dx, y - dy, width, height].join(" "));
+    }
+  });
+  const finishGesture = (event) => {
+    if (!gesture) return;
+    if (gesture.moved && gesture.area && event.type !== "pointercancel") {
+      const p = point(event, gesture.matrix);
+      const width = Math.abs(p.x - gesture.start.x), height = Math.abs(p.y - gesture.start.y);
+      if (width > 0 && height > 0) svg.attr("viewBox", [Math.min(p.x, gesture.start.x), Math.min(p.y, gesture.start.y), width, height].join(" "));
+    }
+    suppressClick = gesture.moved;
+    gesture = null;
+    selection.style("display", "none");
+    if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId);
+  };
+  svg.on("pointerup.diagram pointercancel.diagram", finishGesture);
 
   const groups = nodes.slice(1).filter((node) => children.has(nodes.indexOf(node)));
   const leaves = nodes.slice(1).filter((node) => !children.has(nodes.indexOf(node)));

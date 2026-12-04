@@ -10,6 +10,18 @@ test.beforeEach(async ({ page }) => {
   }));
 });
 
+test('generated page renders the graph without script errors', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/generated.html');
+  await expect(page.locator('svg[aria-label="Zoomable code graph"]')).toBeVisible();
+  await expect(page.locator('svg text', { hasText: /^Widget$/ })).toHaveCount(1);
+  await expect(page.locator('svg text', { hasText: 'run' })).toHaveCount(1);
+  await expect(page.locator('.connection')).toHaveCount(1);
+  await expect.poll(() => page.locator('rect.node').first().evaluate(node => node.__data__.name)).toBe('Widget');
+  expect(errors).toEqual([]);
+});
+
 test('connection filters hide and restore the edge', async ({ page }) => {
   await page.goto('/generated.html');
   const edge = page.locator('.connection');
@@ -20,6 +32,21 @@ test('connection filters hide and restore the edge', async ({ page }) => {
   await expect(page.locator('.connection-hit')).toBeHidden();
   await filter.check();
   await expect(edge).toBeVisible();
+});
+
+test('hover highlights outgoing impact and direction changes it', async ({ page }) => {
+  await page.goto('/generated.html');
+  const widget = page.locator('rect.node').first();
+  await expect.poll(() => widget.evaluate(node => node.__data__.name)).toBe('Widget');
+  const box = await widget.boundingBox();
+  const position = { x: box.width * 0.15, y: box.height * 0.15 };
+  await widget.hover({ position });
+  await expect(page.locator('.connection')).toHaveClass(/connection-highlight/);
+  await expect(page.locator('.node-highlight')).toHaveCount(3);
+  await page.selectOption('#impact-direction', 'used-by');
+  // The mouse may move to the select; return to the node before asserting.
+  await widget.hover({ position });
+  await expect(page.locator('.connection')).not.toHaveClass(/connection-highlight/);
 });
 
 test('impact direction highlights outgoing or incoming connections', async ({ page }) => {
@@ -165,5 +192,23 @@ test('hovering a connection highlights its endpoints and shows its kind', async 
   await expect(edge).not.toHaveClass(/connection-highlight/);
   await expect(page.locator('.node-highlight')).toHaveCount(0);
   await expect(label).toBeHidden();
+});
+
+test('click zooms into a group and wheel zoom changes the view', async ({ page }) => {
+  await page.goto('/generated.html');
+  const svg = page.locator('#chart svg');
+  const original = await svg.getAttribute('viewBox');
+  const widget = page.locator('rect.node').first();
+  await expect.poll(() => widget.evaluate(node => node.__data__.name)).toBe('Widget');
+  const box = await widget.boundingBox();
+  await widget.click({ position: { x: box.width * 0.15, y: box.height * 0.15 } });
+  await expect.poll(async () => svg.getAttribute('viewBox')).not.toBe(original);
+  // Wait for the D3 transition to reach the group bounds before scrolling.
+  const expected = await widget.evaluate(n => [Number(n.getAttribute('x')) - 30, Number(n.getAttribute('y')) - 30, Number(n.getAttribute('width')) + 60, Number(n.getAttribute('height')) + 60]);
+  await expect.poll(async () => (await svg.getAttribute('viewBox')).split(/[ ,]+/).map(Number).every((v, i) => Math.abs(v - expected[i]) < 0.01)).toBe(true);
+  const zoomed = await svg.getAttribute('viewBox');
+  await svg.hover({ position: { x: 2, y: 2 } });
+  await page.mouse.wheel(0, -100);
+  await expect.poll(async () => svg.getAttribute('viewBox')).not.toBe(zoomed);
 });
 

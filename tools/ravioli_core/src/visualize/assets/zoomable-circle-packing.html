@@ -21,6 +21,7 @@
     .node.node-highlight { stroke: #0759c7; stroke-width: 3px; }
     .connection-hit { stroke: transparent; stroke-width: 12px; pointer-events: stroke; cursor: help; }
     .connection-label { fill: #0759c7; font-weight: bold; paint-order: stroke; stroke: white; stroke-width: 3px; stroke-linejoin: round; }
+    .zoom-selection { fill: #0759c7; fill-opacity: .15; stroke: #0759c7; stroke-width: 2px; pointer-events: none; }
     text { font: 12px system-ui, sans-serif; pointer-events: none; text-anchor: middle; }
     #connection-filters { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0 0 1rem; }
     #connection-filters label { white-space: nowrap; }
@@ -29,7 +30,7 @@
 <body>
   <main>
     <h1>Code graph</h1>
-    <p>Click a group to zoom in; click the background to return to the overview.</p>
+    <p>Click a group to zoom in, or the background to reset. Scroll to zoom, drag the background to pan, or Shift-drag to zoom to an area.</p>
     <fieldset id="connection-filters"><legend>Visible connection types</legend></fieldset>
     <p><label for="impact-direction">Impact direction:</label> <select id="impact-direction"><option value="using" selected>using</option><option value="used-by">used by</option></select>
     <label for="impact-depth">Impact depth:</label> <select id="impact-depth"><option value="all">All</option><option value="1" selected>1</option></select>
