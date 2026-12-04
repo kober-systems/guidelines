@@ -1,0 +1,27 @@
+use ravioli_core::ast::{Class, Function, Kind, AST};
+use ravioli_core::visualize::to_html;
+
+fn main() {
+  let ast = vec![AST {
+    name: "widget.cpp".into(),
+    kind: Kind::File { content: String::new() },
+    children: vec![AST {
+      name: "Widget".into(),
+      kind: Kind::Class(Class { is_abstract: false }),
+      range: 0..100,
+      children: vec![AST {
+        name: "run".into(),
+        kind: Kind::Function(Function {
+          is_virtual: false,
+          visibility: "public".into(),
+          in_external_namespace: None,
+        }),
+        range: 20..30,
+        ..AST::default()
+      }],
+      ..AST::default()
+    }],
+    ..AST::default()
+  }];
+  print!("{}", to_html(ast, ""));
+}

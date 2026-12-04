@@ -1,0 +1,4 @@
+node_modules/
+generated.html
+test-results/
+playwright-report/

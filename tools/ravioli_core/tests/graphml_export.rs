@@ -30,6 +30,10 @@ fn html_uses_graphml_geometry() {
   assert!(!html.contains("id=\"export-graphml\""));
   assert!(!html.contains("src=\"zoomable-circle-packing.js\""));
   assert!(html.contains("const graphData = document.getElementById(\"graph-data\")"));
+  assert!(html.contains("marker-end"));
+  assert!(html.contains("connection-highlight"));
+  assert!(html.contains("node-highlight"));
+  assert!(html.contains("edge.kind"));
 }
 
 #[test]

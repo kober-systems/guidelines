@@ -9,6 +9,22 @@
   const children = new Set(nodes.slice(1).map((node) => node.parent));
   const chart = d3.select("#chart");
   const svg = chart.append("svg").attr("role", "img").attr("aria-label", "Zoomable code graph");
+  svg.append("defs").append("marker").attr("id", "connection-arrow")
+    .attr("viewBox", "0 -5 10 10").attr("refX", 9).attr("refY", 0)
+    .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto")
+    .append("path").attr("d", "M0,-5L10,0L0,5Z").attr("fill", "context-stroke");
+  const center = (node) => [node.x + node.width / 2, node.y + node.height / 2];
+  const endPoint = (edge) => {
+    const source = nodes[edge.source], target = nodes[edge.target];
+    const [sx, sy] = center(source), [tx, ty] = center(target);
+    const dx = tx - sx, dy = ty - sy;
+    if (!dx && !dy) return [tx, ty];
+    const rx = target.width / 2 || 1, ry = target.height / 2 || 1;
+    const scale = children.has(edge.target)
+      ? Math.min(dx ? rx / Math.abs(dx) : Infinity, dy ? ry / Math.abs(dy) : Infinity)
+      : 1 / Math.sqrt((dx / rx) ** 2 + (dy / ry) ** 2);
+    return [tx - dx * Math.min(scale, 1), ty - dy * Math.min(scale, 1)];
+  };
   const bounds = (node) => {
     const padding = 30;
     return [node.x - padding, node.y - padding, Math.max(node.width, 1) + padding * 2, Math.max(node.height, 1) + padding * 2].join(" ");
@@ -26,12 +42,14 @@
     .attr("class", "node").attr("x", (n) => n.x).attr("y", (n) => n.y)
     .attr("width", (n) => n.width).attr("height", (n) => n.height).attr("rx", 8)
     .attr("fill", "hsl(152 65% 35% / .22)").on("click", zoom);
-  svg.append("g").selectAll("line").data(data.edges).join("line")
+  const coordinates = (selection) => selection
+    .attr("x1", (edge) => center(nodes[edge.source])[0])
+    .attr("y1", (edge) => center(nodes[edge.source])[1])
+    .attr("x2", (edge) => endPoint(edge)[0])
+    .attr("y2", (edge) => endPoint(edge)[1]);
+  const edges = svg.append("g").selectAll("line").data(data.edges).join("line")
     .attr("class", (edge) => `connection ${(edge.problematic || []).length ? "problematic" : ""}`)
-    .attr("x1", (edge) => nodes[edge.source].x + nodes[edge.source].width / 2)
-    .attr("y1", (edge) => nodes[edge.source].y + nodes[edge.source].height / 2)
-    .attr("x2", (edge) => nodes[edge.target].x + nodes[edge.target].width / 2)
-    .attr("y2", (edge) => nodes[edge.target].y + nodes[edge.target].height / 2);
+    .attr("marker-end", "url(#connection-arrow)").call(coordinates);
   svg.append("g").selectAll("ellipse").data(leaves).join("ellipse")
     .attr("class", "node").attr("cx", (n) => n.x + n.width / 2).attr("cy", (n) => n.y + n.height / 2)
     .attr("rx", (n) => n.width / 2).attr("ry", (n) => n.height / 2)
@@ -40,4 +58,20 @@
     .attr("x", (n) => n.x + n.width / 2)
     .attr("y", (n) => children.has(nodes.indexOf(n)) ? n.y + 15 : n.y + n.height / 2 + 4)
     .text((n) => n.name);
+  const label = svg.append("text").attr("class", "connection-label").style("display", "none");
+  svg.append("g").selectAll("line").data(data.edges).join("line")
+    .attr("class", "connection-hit").call(coordinates)
+    .on("mouseenter", (_event, edge) => {
+      edges.classed("connection-highlight", (item) => item === edge);
+      svg.selectAll(".node").classed("node-highlight", (node) => node === nodes[edge.source] || node === nodes[edge.target]);
+      const [sx, sy] = center(nodes[edge.source]), [tx, ty] = endPoint(edge);
+      label.attr("x", (sx + tx) / 2).attr("y", (sy + ty) / 2 - 6)
+        .text(edge.kind).style("display", null);
+    })
+    .on("mouseleave", () => {
+      edges.classed("connection-highlight", false);
+      svg.selectAll(".node").classed("node-highlight", false);
+      label.style("display", "none");
+    })
+    .append("title").text((edge) => edge.kind);
 })();
