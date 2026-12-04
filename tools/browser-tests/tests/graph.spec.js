@@ -60,6 +60,51 @@ test('impact depth limits how far connections are highlighted', async ({ page })
   await checkImpact('1', ['A', 'B'], 1);
 });
 
+test('child depth limits highlighted descendants and their connections', async ({ page }) => {
+  const graph = {
+    nodes: [
+      { name: 'Code', kind: 'root', parent: null, x: 0, y: 0, width: 800, height: 400 },
+      { name: 'Group', kind: 'class', parent: 0, x: 20, y: 20, width: 350, height: 350 },
+      { name: 'Child', kind: 'class', parent: 1, x: 60, y: 60, width: 250, height: 250 },
+      { name: 'Grandchild', kind: 'function', parent: 2, x: 110, y: 110, width: 80, height: 80 },
+      ...['Target 0', 'Target 1', 'Target 2'].map((name, i) => ({
+        name, kind: 'file', parent: 0, x: 500 + i * 90, y: 200, width: 60, height: 60,
+      })),
+    ],
+    edges: [1, 2, 3].map((source, i) => ({ source, target: i + 4, kind: 'usage', problematic: [] })),
+  };
+  await page.route('**/generated.html', async route => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const replaced = html.replace(/(<script id="graph-data"[^>]*>)[\s\S]*?(<\/script>)/, `$1${JSON.stringify(graph)}$2`);
+    expect(replaced).not.toBe(html);
+    await route.fulfill({ response, body: replaced });
+  });
+  await page.goto('/generated.html');
+  const depth = page.getByLabel('Child depth:');
+  // The fixture puts Group first among the nodes with children.
+  const group = page.locator('rect.node').first();
+  await expect.poll(() => group.evaluate(node => node.__data__.name)).toBe('Group');
+  const highlightedNames = () => page.locator('.node-highlight').evaluateAll(
+    nodes => nodes.map(node => node.__data__.name).sort()
+  );
+  const highlightedSources = () => page.locator('.connection-highlight').evaluateAll(
+    edges => edges.map(edge => edge.__data__.source).sort()
+  );
+  const checkDepth = async (value, names, sources) => {
+    await depth.selectOption(value);
+    const box = await group.boundingBox();
+    await group.hover({ position: { x: box.width * 0.05, y: box.height * 0.05 } });
+    await expect.poll(highlightedNames).toEqual(names);
+    await expect.poll(highlightedSources).toEqual(sources);
+  };
+  await checkDepth('0', ['Group', 'Target 0'], [1]);
+  await checkDepth('1', ['Child', 'Group', 'Target 0', 'Target 1'], [1, 2]);
+  await checkDepth('2', ['Child', 'Grandchild', 'Group', 'Target 0', 'Target 1', 'Target 2'], [1, 2, 3]);
+  await checkDepth('all', ['Child', 'Grandchild', 'Group', 'Target 0', 'Target 1', 'Target 2'], [1, 2, 3]);
+  await checkDepth('0', ['Group', 'Target 0'], [1]);
+});
+
 test('hovering a connection highlights its endpoints and shows its kind', async ({ page }) => {
   await page.goto('/generated.html');
   const edge = page.locator('.connection');

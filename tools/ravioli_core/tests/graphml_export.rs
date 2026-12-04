@@ -40,6 +40,8 @@ fn html_uses_graphml_geometry() {
   assert!(html.contains("id=\"impact-depth\"><option value=\"all\">All</option><option value=\"1\" selected>1</option>"));
   assert!(html.contains("highlightImpact"));
   assert!(html.contains("impactDepth.value"));
+  assert!(html.contains("id=\"child-depth\"><option value=\"all\" selected>All</option><option value=\"0\">0</option>"));
+  assert!(html.contains("childDepth.value"));
 }
 
 #[test]

@@ -83,24 +83,50 @@
     option.textContent = String(depth);
     impactDepth.append(option);
   }
+  const childDepth = document.getElementById("child-depth");
+  const childIds = nodes.map(() => []);
+  nodes.forEach((node, id) => { if (node.parent !== null) childIds[node.parent].push(id); });
+  let maxChildDepth = 0;
+  for (let id = 1; id < nodes.length; id++) {
+    let depth = 0, parent = nodes[id].parent;
+    while (parent !== null) { depth++; parent = nodes[parent].parent; }
+    maxChildDepth = Math.max(maxChildDepth, depth);
+  }
+  for (let depth = 1; depth <= maxChildDepth; depth++) {
+    const option = document.createElement("option");
+    option.value = String(depth);
+    option.textContent = String(depth);
+    childDepth.append(option);
+  }
   let hoveredNode = null;
   const highlightImpact = () => {
     if (hoveredNode === null) return;
     const limit = impactDepth.value === "all" ? Infinity : Number(impactDepth.value);
+    const childLimit = childDepth.value === "all" ? Infinity : Number(childDepth.value);
     const visited = new Set([hoveredNode]);
+    const expanded = new Set();
     const highlightedEdges = new Set();
     let frontier = [hoveredNode];
     for (let depth = 0; depth < limit && frontier.length; depth++) {
-      const next = [];
-      for (const edge of data.edges) {
-        if (!enabledTypes.has(edge.kind) || !frontier.includes(edge.source)) continue;
-        highlightedEdges.add(edge);
-        if (!visited.has(edge.target)) {
-          visited.add(edge.target);
-          next.push(edge.target);
+      const sources = new Set();
+      const queue = frontier.map((id) => [id, 0]);
+      for (let i = 0; i < queue.length; i++) {
+        const [id, childLevel] = queue[i];
+        sources.add(id);
+        visited.add(id);
+        if (childLevel < childLimit) {
+          for (const child of childIds[id]) queue.push([child, childLevel + 1]);
         }
       }
-      frontier = next;
+      const next = [];
+      for (const edge of data.edges) {
+        if (!enabledTypes.has(edge.kind) || !sources.has(edge.source) || expanded.has(edge.source)) continue;
+        highlightedEdges.add(edge);
+        visited.add(edge.target);
+        if (!expanded.has(edge.target)) next.push(edge.target);
+      }
+      for (const id of sources) expanded.add(id);
+      frontier = [...new Set(next)];
     }
     edges.classed("connection-highlight", (edge) => highlightedEdges.has(edge));
     svg.selectAll(".node").classed("node-highlight", (node) => visited.has(nodes.indexOf(node)));
@@ -113,6 +139,7 @@
       svg.selectAll(".node").classed("node-highlight", false);
     });
   impactDepth.addEventListener("change", highlightImpact);
+  childDepth.addEventListener("change", highlightImpact);
   const filters = document.getElementById("connection-filters");
   const updateConnectionVisibility = () => {
     const display = (edge) => enabledTypes.has(edge.kind) ? null : "none";
