@@ -22,12 +22,15 @@
     .connection-hit { stroke: transparent; stroke-width: 12px; pointer-events: stroke; cursor: help; }
     .connection-label { fill: #0759c7; font-weight: bold; paint-order: stroke; stroke: white; stroke-width: 3px; stroke-linejoin: round; }
     text { font: 12px system-ui, sans-serif; pointer-events: none; text-anchor: middle; }
+    #connection-filters { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0 0 1rem; }
+    #connection-filters label { white-space: nowrap; }
   </style>
 </head>
 <body>
   <main>
     <h1>Code graph</h1>
     <p>Click a group to zoom in; click the background to return to the overview.</p>
+    <fieldset id="connection-filters"><legend>Visible connection types</legend></fieldset>
     <div id="chart"></div>
   </main>
   <script id="graph-data" type="application/json">

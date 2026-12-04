@@ -10,6 +10,18 @@ test.beforeEach(async ({ page }) => {
   }));
 });
 
+test('connection filters hide and restore the edge', async ({ page }) => {
+  await page.goto('/generated.html');
+  const edge = page.locator('.connection');
+  const filter = page.getByLabel('EncodedIn');
+  await expect(edge).toBeVisible();
+  await filter.uncheck();
+  await expect(edge).toBeHidden();
+  await expect(page.locator('.connection-hit')).toBeHidden();
+  await filter.check();
+  await expect(edge).toBeVisible();
+});
+
 test('hovering a connection highlights its endpoints and shows its kind', async ({ page }) => {
   await page.goto('/generated.html');
   const edge = page.locator('.connection');

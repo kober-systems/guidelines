@@ -59,7 +59,7 @@
     .attr("y", (n) => children.has(nodes.indexOf(n)) ? n.y + 15 : n.y + n.height / 2 + 4)
     .text((n) => n.name);
   const label = svg.append("text").attr("class", "connection-label").style("display", "none");
-  svg.append("g").selectAll("line").data(data.edges).join("line")
+  const hitLines = svg.append("g").selectAll("line").data(data.edges).join("line")
     .attr("class", "connection-hit").call(coordinates)
     .on("mouseenter", (_event, edge) => {
       edges.classed("connection-highlight", (item) => item === edge);
@@ -72,6 +72,29 @@
       edges.classed("connection-highlight", false);
       svg.selectAll(".node").classed("node-highlight", false);
       label.style("display", "none");
-    })
-    .append("title").text((edge) => edge.kind);
+    });
+  hitLines.append("title").text((edge) => edge.kind);
+
+  const enabledTypes = new Set(data.edges.map((edge) => edge.kind));
+  const filters = document.getElementById("connection-filters");
+  const updateConnectionVisibility = () => {
+    const display = (edge) => enabledTypes.has(edge.kind) ? null : "none";
+    edges.style("display", display).classed("connection-highlight", false);
+    hitLines.style("display", display);
+    svg.selectAll(".node").classed("node-highlight", false);
+    label.style("display", "none");
+  };
+  for (const kind of [...enabledTypes].sort()) {
+    const filter = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = true;
+    input.addEventListener("change", () => {
+      if (input.checked) enabledTypes.add(kind);
+      else enabledTypes.delete(kind);
+      updateConnectionVisibility();
+    });
+    filter.append(input, document.createTextNode(` ${kind}`));
+    filters.append(filter);
+  }
 })();

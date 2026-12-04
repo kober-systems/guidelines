@@ -34,6 +34,9 @@ fn html_uses_graphml_geometry() {
   assert!(html.contains("connection-highlight"));
   assert!(html.contains("node-highlight"));
   assert!(html.contains("edge.kind"));
+  assert!(html.contains("id=\"connection-filters\""));
+  assert!(html.contains("input.checked = true"));
+  assert!(html.contains("updateConnectionVisibility"));
 }
 
 #[test]
