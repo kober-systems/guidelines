@@ -22,6 +22,47 @@ test('connection filters hide and restore the edge', async ({ page }) => {
   await expect(edge).toBeVisible();
 });
 
+test('impact direction highlights outgoing or incoming connections', async ({ page }) => {
+  const graph = {
+    nodes: [
+      { name: 'Code', kind: 'root', parent: null, x: 0, y: 0, width: 400, height: 100 },
+      ...['A', 'B', 'C'].map((name, i) => ({
+        name, kind: 'class', parent: 0, x: i * 120, y: 20, width: 60, height: 60,
+      })),
+    ],
+    edges: [1, 2].map(source => ({ source, target: source + 1, kind: 'usage', problematic: [] })),
+  };
+  await page.route('**/generated.html', async route => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const replaced = html.replace(/(<script id="graph-data"[^>]*>)[\s\S]*?(<\/script>)/, `$1${JSON.stringify(graph)}$2`);
+    expect(replaced).not.toBe(html);
+    await route.fulfill({ response, body: replaced });
+  });
+  await page.goto('/generated.html');
+  const direction = page.getByLabel('Impact direction:');
+  const middle = page.locator('ellipse.node').nth(1);
+  await expect.poll(() => middle.evaluate(node => node.__data__.name)).toBe('B');
+  const highlightedNames = () => page.locator('.node-highlight').evaluateAll(
+    nodes => nodes.map(node => node.__data__.name).sort()
+  );
+  const highlightedSources = () => page.locator('.connection-highlight').evaluateAll(
+    edges => edges.map(edge => edge.__data__.source).sort()
+  );
+  const checkImpact = async (names, sources) => {
+    const box = await middle.boundingBox();
+    await middle.hover({ position: { x: box.width / 2, y: box.height * 0.2 } });
+    await expect.poll(highlightedNames).toEqual(names);
+    await expect.poll(highlightedSources).toEqual(sources);
+  };
+  await expect(direction).toHaveValue('using');
+  await checkImpact(['B', 'C'], [2]);
+  await direction.selectOption('used-by');
+  await checkImpact(['A', 'B'], [1]);
+  await direction.selectOption('using');
+  await checkImpact(['B', 'C'], [2]);
+});
+
 test('impact depth limits how far connections are highlighted', async ({ page }) => {
   // Use a chain long enough to distinguish one hop, two hops and all hops.
   // Keep the generated HTML and renderer; replace only its graph data.

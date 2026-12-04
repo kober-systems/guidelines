@@ -77,6 +77,7 @@
 
   const enabledTypes = new Set(data.edges.map((edge) => edge.kind));
   const impactDepth = document.getElementById("impact-depth");
+  const impactDirection = document.getElementById("impact-direction");
   for (let depth = 2; depth < nodes.length; depth++) {
     const option = document.createElement("option");
     option.value = String(depth);
@@ -120,10 +121,12 @@
       }
       const next = [];
       for (const edge of data.edges) {
-        if (!enabledTypes.has(edge.kind) || !sources.has(edge.source) || expanded.has(edge.source)) continue;
+        const from = impactDirection.value === "using" ? edge.source : edge.target;
+        const to = impactDirection.value === "using" ? edge.target : edge.source;
+        if (!enabledTypes.has(edge.kind) || !sources.has(from) || expanded.has(from)) continue;
         highlightedEdges.add(edge);
-        visited.add(edge.target);
-        if (!expanded.has(edge.target)) next.push(edge.target);
+        visited.add(to);
+        if (!expanded.has(to)) next.push(to);
       }
       for (const id of sources) expanded.add(id);
       frontier = [...new Set(next)];
@@ -139,6 +142,7 @@
       svg.selectAll(".node").classed("node-highlight", false);
     });
   impactDepth.addEventListener("change", highlightImpact);
+  impactDirection.addEventListener("change", highlightImpact);
   childDepth.addEventListener("change", highlightImpact);
   const filters = document.getElementById("connection-filters");
   const updateConnectionVisibility = () => {
