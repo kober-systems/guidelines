@@ -34,6 +34,21 @@ test('connection filters hide and restore the edge', async ({ page }) => {
   await expect(edge).toBeVisible();
 });
 
+test('node hover info includes name, kind and connection counts', async ({ page }) => {
+  await page.goto('/generated.html');
+  const widget = page.locator('rect.node').first();
+  await expect.poll(() => widget.evaluate(node => node.__data__.name)).toBe('Widget');
+  const box = await widget.boundingBox();
+  await widget.hover({ position: { x: box.width * 0.15, y: box.height * 0.15 } });
+  // SVG title elements provide the browser's native hover tooltip.
+  await expect(widget.locator('title')).toHaveText('Name: Widget\nKind: class\nIncoming connections: 0\nOutgoing connections: 1');
+
+  const file = page.locator('ellipse.node').filter({ has: page.locator('title', { hasText: 'Name: widget.cpp' }) });
+  const fileBox = await file.boundingBox();
+  await file.hover({ position: { x: fileBox.width / 2, y: fileBox.height * 0.25 } });
+  await expect(file.locator('title')).toHaveText('Name: widget.cpp\nKind: file\nIncoming connections: 1\nOutgoing connections: 0');
+});
+
 test('hover highlights outgoing impact and direction changes it', async ({ page }) => {
   await page.goto('/generated.html');
   const widget = page.locator('rect.node').first();

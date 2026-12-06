@@ -93,7 +93,15 @@
 
   const groups = nodes.slice(1).filter((node) => children.has(nodes.indexOf(node)));
   const leaves = nodes.slice(1).filter((node) => !children.has(nodes.indexOf(node)));
-  svg.append("g").selectAll("rect").data(groups).join("rect")
+  const connectionCounts = nodes.map((_node, id) => data.edges.reduce((counts, edge) => ({
+    incoming: counts.incoming + (edge.target === id ? 1 : 0),
+    outgoing: counts.outgoing + (edge.source === id ? 1 : 0),
+  }), { incoming: 0, outgoing: 0 }));
+  const nodeTooltip = (node) => {
+    const { incoming, outgoing } = connectionCounts[nodes.indexOf(node)];
+    return `Name: ${node.name}\nKind: ${node.kind}\nIncoming connections: ${incoming}\nOutgoing connections: ${outgoing}`;
+  };
+  const groupNodes = svg.append("g").selectAll("rect").data(groups).join("rect")
     .attr("class", "node").attr("x", (n) => n.x).attr("y", (n) => n.y)
     .attr("width", (n) => n.width).attr("height", (n) => n.height).attr("rx", 8)
     .attr("fill", "hsl(152 65% 35% / .22)").on("click", zoom);
@@ -105,10 +113,12 @@
   const edges = svg.append("g").selectAll("line").data(data.edges).join("line")
     .attr("class", (edge) => `connection ${(edge.problematic || []).length ? "problematic" : ""}`)
     .attr("marker-end", "url(#connection-arrow)").call(coordinates);
-  svg.append("g").selectAll("ellipse").data(leaves).join("ellipse")
+  const leafNodes = svg.append("g").selectAll("ellipse").data(leaves).join("ellipse")
     .attr("class", "node").attr("cx", (n) => n.x + n.width / 2).attr("cy", (n) => n.y + n.height / 2)
     .attr("rx", (n) => n.width / 2).attr("ry", (n) => n.height / 2)
     .attr("fill", (n) => n.kind === "file" ? "hsl(274 65% 70%)" : "white");
+  groupNodes.append("title").text(nodeTooltip);
+  leafNodes.append("title").text(nodeTooltip);
   svg.append("g").selectAll("text").data(nodes.slice(1)).join("text")
     .attr("x", (n) => n.x + n.width / 2)
     .attr("y", (n) => children.has(nodes.indexOf(n)) ? n.y + 15 : n.y + n.height / 2 + 4)
