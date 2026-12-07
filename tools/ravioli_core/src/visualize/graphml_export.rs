@@ -87,9 +87,9 @@ fn problems(out: &mut String, messages: &[String]) {
   out.push_str(&data("problematic", &serde_json::to_string(messages).expect("messages serialize")));
 }
 
-fn node_graphics(out: &mut String, name: &str, group: bool, geometry: super::graphml_layout::Geometry) {
+fn node_graphics(out: &mut String, name: &str, group: bool, geometry: graphml_layout::Geometry) {
   let label = xml(name);
-  let super::graphml_layout::Geometry { x, y, width, height } = geometry;
+  let graphml_layout::Geometry { x, y, width, height } = geometry;
   if group {
     out.push_str(&format!("<data key=\"d0\"><y:ProxyAutoBoundsNode><y:Realizers active=\"0\"><y:GroupNode><y:Geometry x=\"{x}\" y=\"{y}\" width=\"{width}\" height=\"{height}\"/><y:NodeLabel>{label}</y:NodeLabel><y:Shape type=\"roundrectangle\"/><y:State closed=\"false\"/></y:GroupNode></y:Realizers></y:ProxyAutoBoundsNode></data>\n"));
   } else {
@@ -97,7 +97,7 @@ fn node_graphics(out: &mut String, name: &str, group: bool, geometry: super::gra
   }
 }
 
-fn node_xml(id: usize, nodes: &[Node<'_>], node_problems: &BTreeMap<Vec<String>, Vec<String>>, geometry: &[super::graphml_layout::Geometry], out: &mut String) {
+fn node_xml(id: usize, nodes: &[Node<'_>], node_problems: &BTreeMap<Vec<String>, Vec<String>>, geometry: &[graphml_layout::Geometry], out: &mut String) {
   let node = &nodes[id];
   let group = !node.children.is_empty();
   out.push_str(&format!("<node id=\"{}\"{}>\n", path_id(&node.path), if group { " yfiles.foldertype=\"group\"" } else { "" }));
@@ -120,7 +120,7 @@ struct Prepared<'a> {
   ids: BTreeMap<Vec<String>, usize>,
   external: BTreeMap<Vec<String>, usize>,
   edges: Vec<Edge>,
-  geometry: Vec<super::graphml_layout::Geometry>,
+  geometry: Vec<graphml_layout::Geometry>,
 }
 
 fn prepare(hierarchy: &AstHierarchy) -> Prepared<'_> {
@@ -147,7 +147,7 @@ fn prepare(hierarchy: &AstHierarchy) -> Prepared<'_> {
   parents.resize(max_id + 1, Some(0));
   let dependencies: Vec<_> = edges.iter()
     .map(|(source, target, kind, _, _)| (*source, *target, kind == "TypeRead" || kind == "Call")).collect();
-  let geometry = super::graphml_layout::calculate_prioritized(&parents, &dependencies);
+  let geometry = graphml_layout::calculate_prioritized(&parents, &dependencies);
   Prepared { nodes, ids, external, edges, geometry }
 }
 

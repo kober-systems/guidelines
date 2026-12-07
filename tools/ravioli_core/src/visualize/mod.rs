@@ -2,9 +2,7 @@ use std::collections::{BTreeMap, HashSet};
 
 use serde::Serialize;
 
-#[path = "graphml_export.rs"]
 mod graphml_export;
-#[path = "graphml_layout.rs"]
 mod graphml_layout;
 
 use crate::ast::{Kind, Reference, AST};
