@@ -128,6 +128,31 @@ pub struct LintInstruction {
 }
 
 impl AST {
+  /// Creates a node with empty collections and a default range of `0..0`.
+  pub fn new(name: impl Into<String>, kind: Kind) -> Self {
+    Self { name: name.into(), kind, ..Self::default() }
+  }
+
+  pub fn child(mut self, child: Self) -> Self {
+    self.children.push(child);
+    self
+  }
+
+  pub fn dependency(mut self, dependency: Self) -> Self {
+    self.dependencies.push(dependency);
+    self
+  }
+
+  pub fn range(mut self, range: core::ops::Range<usize>) -> Self {
+    self.range = range;
+    self
+  }
+
+  pub fn instruction(mut self, instruction: LintInstruction) -> Self {
+    self.instructions.push(instruction);
+    self
+  }
+
   pub fn get_file_content(&self) -> Result<String, String> {
     match &self.kind {
       Kind::File { content } => Ok(content.clone()),
