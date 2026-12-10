@@ -1,4 +1,4 @@
-use cpp_code_analyzer::ast::{AST, Class, Function, Kind, Reference, Variable};
+use cpp_code_analyzer::ast::{AST, Class, Function, Kind, Reference, Variable, Visibility};
 
 pub const SOURCE: &str = include_str!("enum_return.cpp");
 
@@ -24,7 +24,7 @@ pub fn expected_ast(name: &str) -> AST {
           name: "process".to_string(),
           kind: Kind::Function(Function {
             is_virtual: false,
-            visibility: "public".to_string(),
+            visibility: Visibility::Public,
             in_external_namespace: None,
           }),
           dependencies: vec![AST {
@@ -50,7 +50,7 @@ fn enum_variant(name: &str, range: core::ops::Range<usize>) -> AST {
     name: name.to_string(),
     kind: Kind::Variable(Variable {
       is_const: true,
-      visibility: "public".to_string(),
+      visibility: Visibility::Public,
     }),
     range,
     ..AST::default()

@@ -1,4 +1,4 @@
-use ravioli_core::ast::{Class, Function, Kind, AST};
+use ravioli_core::ast::{Class, Function, Kind, AST, Visibility};
 use ravioli_core::visualize::VisualisationBuilder;
 
 fn main() {
@@ -13,7 +13,7 @@ fn main() {
         name: "run".into(),
         kind: Kind::Function(Function {
           is_virtual: false,
-          visibility: "public".into(),
+          visibility: Visibility::Public,
           in_external_namespace: None,
         }),
         range: 20..30,

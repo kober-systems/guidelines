@@ -1,4 +1,8 @@
-use ravioli_core::ast::{Class, Function, Kind, LintInstruction, LintErrorTypes, Reference, Variable, AST};
+use ravioli_core::ast::{Class, Function, Kind, LintInstruction, LintErrorTypes, Reference, Variable, Visibility, AST};
+
+fn visibility(access: &str) -> Visibility {
+  if access == "private" { Visibility::Private } else { Visibility::Public }
+}
 use tree_sitter::{Node, Parser};
 use crate::diagnostic::CppLintErrorTypes;
 
@@ -272,7 +276,7 @@ fn extract_declaration(field: &Node, code: &str, access_specifier: &str) -> Vec<
         children.push(AST {
           name: get_variable_name(&child, code),
           kind: Kind::Variable(Variable {
-            visibility: access_specifier.to_string(),
+            visibility: visibility(access_specifier),
             is_const: if child.kind() == "reference_declarator" {
               check_is_const(&field.parent().unwrap(), code)
             } else {
@@ -328,13 +332,13 @@ fn extract_declaration(field: &Node, code: &str, access_specifier: &str) -> Vec<
           name: name.to_string(),
           kind: if is_function {
             Kind::Function(Function {
-              visibility: access_specifier.to_string(),
+              visibility: visibility(access_specifier),
               is_virtual: check_pure_virtual(&field, code),
               in_external_namespace: None,
             })
           } else {
             Kind::Variable(Variable {
-              visibility: access_specifier.to_string(),
+              visibility: visibility(access_specifier),
               is_const: check_is_const(&field.parent().unwrap(), code),
             })
           },
@@ -475,7 +479,7 @@ fn extract_function(field: &Node, code: &str, access_specifier: &str) -> AST {
     name,
     kind: Kind::Function(Function {
       is_virtual: check_pure_virtual(&field, code),
-      visibility: access_specifier.to_string(),
+      visibility: visibility(access_specifier),
       in_external_namespace: namespace,
     }),
     children,
@@ -534,7 +538,7 @@ fn extract_statement(node: &Node, code: &str) -> Vec<AST> {
         name: get_variable_name(&child, code),
         kind: Kind::Variable(Variable {
           is_const: check_is_const(node, code),
-          visibility: "private".to_string(),
+          visibility: Visibility::Private,
         }),
         dependencies: statement_type_dependencies(node, code),
         range,
@@ -880,7 +884,7 @@ fn extract_param(node: &Node, code: &str) -> Vec<AST> {
       name: name.to_string(),
       kind: Kind::Variable(Variable {
         is_const: false,
-        visibility: "public".to_string(),
+        visibility: Visibility::Public,
       }),
       children,
       dependencies,
@@ -933,7 +937,7 @@ fn parse_enum_variant(node: &Node, code: &str) -> Vec<AST> {
           name: variant_name,
           kind: Kind::Variable(Variable {
             is_const: true,
-            visibility: "public".to_string(),
+            visibility: Visibility::Public,
           }),
           range,
           ..AST::default()

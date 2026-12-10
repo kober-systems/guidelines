@@ -5,7 +5,7 @@ use serde::Serialize;
 mod graphml_export;
 mod graphml_layout;
 
-use crate::ast::{Kind, Reference, AST};
+use crate::ast::{Function, Kind, Reference, Visibility, AST};
 
 use ascii_dag::{Direction, Graph, LayoutConfig, RenderOptions};
 use layout::adt::dag::NodeHandle;
@@ -1017,7 +1017,7 @@ fn extract_references(
       // composition owned by its enclosing class. Their type references are
       // retained in the AST for hierarchy views but do not create graph edges.
       for child in input.children.iter() {
-        if matches!(&child.kind, Kind::Variable(variable) if variable.visibility == "public") {
+        if matches!(&child.kind, Kind::Variable(variable) if variable.visibility == Visibility::Public) {
           continue;
         }
         base = extract_references(child, from, code, base, declarations);
@@ -1196,7 +1196,7 @@ mod tests {
       name: "helper".to_string(),
       kind: Kind::Function(crate::ast::Function {
         is_virtual: false,
-        visibility: "public".to_string(),
+        visibility: Visibility::Public,
         in_external_namespace: None,
       }),
       range: 10..20,
@@ -1211,7 +1211,7 @@ mod tests {
           name: "helper".to_string(),
           kind: Kind::Function(crate::ast::Function {
             is_virtual: false,
-            visibility: "public".to_string(),
+            visibility: Visibility::Public,
             in_external_namespace: None,
           }),
           range: 30..40,
@@ -1243,7 +1243,7 @@ mod tests {
           name: "run".to_string(),
           kind: Kind::Function(crate::ast::Function {
             is_virtual: false,
-            visibility: "public".to_string(),
+            visibility: Visibility::Public,
             in_external_namespace: None,
           }),
           range: 20..30,

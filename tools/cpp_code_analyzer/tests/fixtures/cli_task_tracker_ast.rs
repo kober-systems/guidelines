@@ -1,6 +1,6 @@
 use std::{fs, path::Path};
 
-use cpp_code_analyzer::ast::{AST, Class, Function, Kind::*, Reference::*, Variable};
+use cpp_code_analyzer::ast::{AST, Class, Function, Kind::*, Reference::*, Variable, Visibility};
 
 pub fn all_asts(fixture: &Path) -> Vec<AST> {
     vec![
@@ -33,7 +33,7 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         kind: Function(
                             Function {
                                 is_virtual: false,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                                 in_external_namespace: None,
                             },
                         ),
@@ -43,7 +43,7 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                                 kind: Variable(
                                     Variable {
                                         is_const: false,
-                                        visibility: "public".to_string(),
+                                        visibility: Visibility::Public,
                                     },
                                 ),
                                 children: vec![],
@@ -65,7 +65,7 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                                 kind: Variable(
                                     Variable {
                                         is_const: false,
-                                        visibility: "public".to_string(),
+                                        visibility: Visibility::Public,
                                     },
                                 ),
                                 children: vec![],
@@ -110,7 +110,7 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         kind: Function(
                             Function {
                                 is_virtual: false,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                                 in_external_namespace: None,
                             },
                         ),
@@ -146,7 +146,7 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         kind: Function(
                             Function {
                                 is_virtual: false,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                                 in_external_namespace: None,
                             },
                         ),
@@ -182,7 +182,7 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         kind: Function(
                             Function {
                                 is_virtual: false,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                                 in_external_namespace: None,
                             },
                         ),
@@ -218,7 +218,7 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         kind: Function(
                             Function {
                                 is_virtual: false,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                                 in_external_namespace: None,
                             },
                         ),
@@ -243,7 +243,7 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         kind: Variable(
                             Variable {
                                 is_const: false,
-                                visibility: "private".to_string(),
+                                visibility: Visibility::Private,
                             },
                         ),
                         children: vec![],
@@ -267,7 +267,7 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         kind: Variable(
                             Variable {
                                 is_const: false,
-                                visibility: "private".to_string(),
+                                visibility: Visibility::Private,
                             },
                         ),
                         children: vec![],
@@ -291,7 +291,7 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         kind: Variable(
                             Variable {
                                 is_const: false,
-                                visibility: "private".to_string(),
+                                visibility: Visibility::Private,
                             },
                         ),
                         children: vec![],
@@ -363,7 +363,7 @@ pub fn include_task_repository_ast(fixture: &Path) -> AST {
                         kind: Function(
                             Function {
                                 is_virtual: true,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                                 in_external_namespace: None,
                             },
                         ),
@@ -377,7 +377,7 @@ pub fn include_task_repository_ast(fixture: &Path) -> AST {
                         kind: Function(
                             Function {
                                 is_virtual: true,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                                 in_external_namespace: None,
                             },
                         ),
@@ -387,7 +387,7 @@ pub fn include_task_repository_ast(fixture: &Path) -> AST {
                                 kind: Variable(
                                     Variable {
                                         is_const: false,
-                                        visibility: "public".to_string(),
+                                        visibility: Visibility::Public,
                                     },
                                 ),
                                 children: vec![],
@@ -427,7 +427,7 @@ pub fn include_task_repository_ast(fixture: &Path) -> AST {
                         kind: Function(
                             Function {
                                 is_virtual: true,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                                 in_external_namespace: None,
                             },
                         ),
@@ -473,7 +473,7 @@ pub fn include_task_repository_ast(fixture: &Path) -> AST {
                         kind: Function(
                             Function {
                                 is_virtual: true,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                                 in_external_namespace: None,
                             },
                         ),
@@ -483,7 +483,7 @@ pub fn include_task_repository_ast(fixture: &Path) -> AST {
                                 kind: Variable(
                                     Variable {
                                         is_const: false,
-                                        visibility: "public".to_string(),
+                                        visibility: Visibility::Public,
                                     },
                                 ),
                                 children: vec![],
@@ -562,7 +562,7 @@ pub fn test_task_storage_main_ast(fixture: &Path) -> AST {
                 kind: Function(
                     Function {
                         is_virtual: false,
-                        visibility: "public".to_string(),
+                        visibility: Visibility::Public,
                         in_external_namespace: None,
                     },
                 ),
@@ -576,7 +576,7 @@ pub fn test_task_storage_main_ast(fixture: &Path) -> AST {
                 kind: Function(
                     Function {
                         is_virtual: false,
-                        visibility: "public".to_string(),
+                        visibility: Visibility::Public,
                         in_external_namespace: None,
                     },
                 ),
@@ -632,7 +632,7 @@ pub fn test_task_storage_main_ast(fixture: &Path) -> AST {
                 kind: Function(
                     Function {
                         is_virtual: false,
-                        visibility: "public".to_string(),
+                        visibility: Visibility::Public,
                         in_external_namespace: None,
                     },
                 ),
@@ -671,7 +671,7 @@ pub fn main_ast(fixture: &Path) -> AST {
                 kind: Variable(
                     Variable {
                         is_const: false,
-                        visibility: "public".to_string(),
+                        visibility: Visibility::Public,
                     },
                 ),
                 children: vec![],
@@ -695,7 +695,7 @@ pub fn main_ast(fixture: &Path) -> AST {
                 kind: Function(
                     Function {
                         is_virtual: false,
-                        visibility: "public".to_string(),
+                        visibility: Visibility::Public,
                         in_external_namespace: None,
                     },
                 ),
@@ -705,7 +705,7 @@ pub fn main_ast(fixture: &Path) -> AST {
                         kind: Variable(
                             Variable {
                                 is_const: false,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                             },
                         ),
                         children: vec![],
@@ -718,7 +718,7 @@ pub fn main_ast(fixture: &Path) -> AST {
                         kind: Variable(
                             Variable {
                                 is_const: false,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                             },
                         ),
                         children: vec![],
@@ -751,7 +751,7 @@ pub fn main_ast(fixture: &Path) -> AST {
                         kind: Variable(
                             Variable {
                                 is_const: true,
-                                visibility: "private".to_string(),
+                                visibility: Visibility::Private,
                             },
                         ),
                         children: vec![],
@@ -868,7 +868,7 @@ pub fn main_ast(fixture: &Path) -> AST {
                         kind: Variable(
                             Variable {
                                 is_const: true,
-                                visibility: "private".to_string(),
+                                visibility: Visibility::Private,
                             },
                         ),
                         children: vec![],
@@ -1128,7 +1128,7 @@ pub fn task_storage_header_ast(fixture: &Path) -> AST {
                         kind: Function(
                             Function {
                                 is_virtual: false,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                                 in_external_namespace: None,
                             },
                         ),
@@ -1138,7 +1138,7 @@ pub fn task_storage_header_ast(fixture: &Path) -> AST {
                                 kind: Variable(
                                     Variable {
                                         is_const: false,
-                                        visibility: "public".to_string(),
+                                        visibility: Visibility::Public,
                                     },
                                 ),
                                 children: vec![],
@@ -1178,7 +1178,7 @@ pub fn task_storage_header_ast(fixture: &Path) -> AST {
                         kind: Function(
                             Function {
                                 is_virtual: false,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                                 in_external_namespace: None,
                             },
                         ),
@@ -1224,7 +1224,7 @@ pub fn task_storage_header_ast(fixture: &Path) -> AST {
                         kind: Function(
                             Function {
                                 is_virtual: false,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                                 in_external_namespace: None,
                             },
                         ),
@@ -1234,7 +1234,7 @@ pub fn task_storage_header_ast(fixture: &Path) -> AST {
                                 kind: Variable(
                                     Variable {
                                         is_const: false,
-                                        visibility: "public".to_string(),
+                                        visibility: Visibility::Public,
                                     },
                                 ),
                                 children: vec![],
@@ -1263,7 +1263,7 @@ pub fn task_storage_header_ast(fixture: &Path) -> AST {
                         kind: Variable(
                             Variable {
                                 is_const: false,
-                                visibility: "private".to_string(),
+                                visibility: Visibility::Private,
                             },
                         ),
                         children: vec![],
@@ -1369,7 +1369,7 @@ pub fn task_storage_source_ast(fixture: &Path) -> AST {
                 kind: Variable(
                     Variable {
                         is_const: false,
-                        visibility: "public".to_string(),
+                        visibility: Visibility::Public,
                     },
                 ),
                 children: vec![],
@@ -1391,7 +1391,7 @@ pub fn task_storage_source_ast(fixture: &Path) -> AST {
                 kind: Function(
                     Function {
                         is_virtual: false,
-                        visibility: "public".to_string(),
+                        visibility: Visibility::Public,
                         in_external_namespace: Some(
                             "TaskStorage".to_string(),
                         ),
@@ -1403,7 +1403,7 @@ pub fn task_storage_source_ast(fixture: &Path) -> AST {
                         kind: Variable(
                             Variable {
                                 is_const: false,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                             },
                         ),
                         children: vec![],
@@ -1427,7 +1427,7 @@ pub fn task_storage_source_ast(fixture: &Path) -> AST {
                         kind: Variable(
                             Variable {
                                 is_const: false,
-                                visibility: "private".to_string(),
+                                visibility: Visibility::Private,
                             },
                         ),
                         children: vec![],
@@ -1554,7 +1554,7 @@ pub fn task_storage_source_ast(fixture: &Path) -> AST {
                 kind: Function(
                     Function {
                         is_virtual: false,
-                        visibility: "public".to_string(),
+                        visibility: Visibility::Public,
                         in_external_namespace: Some(
                             "TaskStorage".to_string(),
                         ),
@@ -1613,7 +1613,7 @@ pub fn task_storage_source_ast(fixture: &Path) -> AST {
                 kind: Function(
                     Function {
                         is_virtual: false,
-                        visibility: "public".to_string(),
+                        visibility: Visibility::Public,
                         in_external_namespace: Some(
                             "TaskStorage".to_string(),
                         ),
@@ -1625,7 +1625,7 @@ pub fn task_storage_source_ast(fixture: &Path) -> AST {
                         kind: Variable(
                             Variable {
                                 is_const: false,
-                                visibility: "public".to_string(),
+                                visibility: Visibility::Public,
                             },
                         ),
                         children: vec![],
@@ -1638,7 +1638,7 @@ pub fn task_storage_source_ast(fixture: &Path) -> AST {
                         kind: Variable(
                             Variable {
                                 is_const: false,
-                                visibility: "private".to_string(),
+                                visibility: Visibility::Private,
                             },
                         ),
                         children: vec![],
@@ -1740,7 +1740,7 @@ pub fn task_storage_source_ast(fixture: &Path) -> AST {
                 kind: Function(
                     Function {
                         is_virtual: false,
-                        visibility: "public".to_string(),
+                        visibility: Visibility::Public,
                         in_external_namespace: None,
                     },
                 ),
@@ -1750,7 +1750,7 @@ pub fn task_storage_source_ast(fixture: &Path) -> AST {
                         kind: Variable(
                             Variable {
                                 is_const: false,
-                                visibility: "private".to_string(),
+                                visibility: Visibility::Private,
                             },
                         ),
                         children: vec![],
@@ -1774,7 +1774,7 @@ pub fn task_storage_source_ast(fixture: &Path) -> AST {
                         kind: Variable(
                             Variable {
                                 is_const: true,
-                                visibility: "private".to_string(),
+                                visibility: Visibility::Private,
                             },
                         ),
                         children: vec![],

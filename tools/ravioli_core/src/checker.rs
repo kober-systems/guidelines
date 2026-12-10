@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use crate::ast::{AST, Kind, LintError, LintErrorTypes, Reference};
+use crate::ast::{AST, Kind, LintError, LintErrorTypes, Reference, Visibility};
 
 pub fn check_global_codechunk(ast: Vec<AST>) -> Vec<LintError> {
   check_global_codechunk_with(ast, |ast| ast)
@@ -134,9 +134,9 @@ fn check_abstract_class(node: &AST, class_name: &str, code: &TextFile) -> Vec<Li
   for child in node.children.iter() {
     match &child.kind {
       Kind::Variable(vl) => {
-        if vl.visibility != "public" {
+        if vl.visibility != Visibility::Public {
           errors.push(LintError {
-            kind: LintErrorTypes::InterfaceOnlyPublicMethods(class_name.to_string(), vl.visibility.clone()),
+            kind: LintErrorTypes::InterfaceOnlyPublicMethods(class_name.to_string(), "private".to_string()),
             range: child.range.clone(),
             file_path: code.file_path.clone(),
           });
@@ -172,7 +172,7 @@ fn check_derived_class(node: AST, class_name: &str, code: &TextFile, vars: &InSc
   node.children = node.children.into_iter().map(|child| {
     match &child.kind {
       Kind::Variable(vl) => {
-        if vl.visibility != "private" && node.instructions.iter().find(|inst| inst.ident == "E_MODULES_DERIVED_CLASSES_ALL_ATTRS_PRIVATE").iter().count() == 0 {
+        if vl.visibility != Visibility::Private && node.instructions.iter().find(|inst| inst.ident == "E_MODULES_DERIVED_CLASSES_ALL_ATTRS_PRIVATE").iter().count() == 0 {
           errors.push(LintError {
             kind: LintErrorTypes::DerivedClassesAllAttrsPrivate(class_name.to_string(), child.name.clone()),
             range: child.range.clone(),

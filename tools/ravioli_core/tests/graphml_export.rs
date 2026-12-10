@@ -1,4 +1,4 @@
-use ravioli_core::ast::{AST, Class, Kind, Function};
+use ravioli_core::ast::{AST, Class, Kind, Function, Visibility};
 use ravioli_core::visualize::{VisualisationBuilder};
 
 #[test]
@@ -106,7 +106,7 @@ fn nested_declaration_problem_messages_are_preserved_and_escaped() {
     kind: Kind::File { content: String::new() },
     children: vec![AST {
       name: "run".into(),
-      kind: Kind::Function(Function { is_virtual: false, visibility: "public".into(), in_external_namespace: None }),
+      kind: Kind::Function(Function { is_virtual: false, visibility: Visibility::Public, in_external_namespace: None }),
       children: vec![AST {
         kind: Kind::Unhandled("bad <name> & value".into()),
         ..AST::default()

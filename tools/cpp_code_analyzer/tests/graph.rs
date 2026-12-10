@@ -1,5 +1,5 @@
 use cpp_code_analyzer::parser;
-use ravioli_core::{ast::{AST, Kind}, checker, visualize};
+use ravioli_core::{ast::{AST, Kind, Visibility}, checker, visualize};
 use ravioli_core::visualize::{Connection, ConnectionType, Entity, GraphData, NodeId};
 use pretty_assertions::assert_eq;
 use std::collections::BTreeMap;
@@ -34,7 +34,7 @@ fn ast_graph_uses_distinct_declaration_ids_for_equal_names() {
         name: "helper".to_string(),
         kind: Kind::Function(ravioli_core::ast::Function {
           is_virtual: false,
-          visibility: "public".to_string(),
+          visibility: Visibility::Public,
           in_external_namespace: None,
         }),
         range: 10..20,
@@ -44,7 +44,7 @@ fn ast_graph_uses_distinct_declaration_ids_for_equal_names() {
         name: "helper".to_string(),
         kind: Kind::Function(ravioli_core::ast::Function {
           is_virtual: false,
-          visibility: "public".to_string(),
+          visibility: Visibility::Public,
           in_external_namespace: None,
         }),
         range: 30..40,

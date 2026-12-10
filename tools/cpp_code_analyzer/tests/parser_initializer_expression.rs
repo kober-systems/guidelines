@@ -1,5 +1,5 @@
 use cpp_code_analyzer::{
-    ast::{AST, Function, Kind::*, Reference::*, Variable},
+    ast::{AST, Function, Kind::*, Reference::*, Variable, Visibility},
     parser::parse_cpp_chunc,
 };
 use pretty_assertions::assert_eq;
@@ -21,14 +21,14 @@ fn attaches_constructor_initializer_expressions_to_the_declared_variable() {
                 name: "inspect".to_string(),
                 kind: Function(Function {
                     is_virtual: false,
-                    visibility: "public".to_string(),
+                    visibility: Visibility::Public,
                     in_external_namespace: None,
                 }),
                 children: vec![AST {
                     name: "task".to_string(),
                     kind: Variable(Variable {
                         is_const: false,
-                        visibility: "private".to_string(),
+                        visibility: Visibility::Private,
                     }),
                     children: vec![],
                     dependencies: vec![

@@ -1,4 +1,4 @@
-use ravioli_core::ast::{AST, Class, Function, Kind, Reference, Variable};
+use ravioli_core::ast::{AST, Class, Function, Kind, Reference, Variable, Visibility};
 use ravioli_core::visualize::{ast_to_hierarchy, NodeId};
 use serde_json::json;
 use pretty_assertions::assert_eq;
@@ -22,7 +22,7 @@ fn builds_a_declaration_hierarchy_and_omits_non_declarations() {
       children: vec![
         AST {
           name: "count".to_string(),
-          kind: Kind::Variable(Variable { is_const: false, visibility: "private".to_string() }),
+          kind: Kind::Variable(Variable { is_const: false, visibility: Visibility::Private }),
           range: 10..20,
           ..AST::default()
         },
@@ -30,14 +30,14 @@ fn builds_a_declaration_hierarchy_and_omits_non_declarations() {
           name: "run".to_string(),
           kind: Kind::Function(Function {
             is_virtual: false,
-            visibility: "public".to_string(),
+            visibility: Visibility::Public,
             in_external_namespace: None,
           }),
           range: 30..40,
           children: vec![
             AST {
               name: "count".to_string(),
-              kind: Kind::Variable(Variable { is_const: false, visibility: "private".to_string() }),
+              kind: Kind::Variable(Variable { is_const: false, visibility: Visibility::Private }),
               range: 32..33,
               ..AST::default()
             },
@@ -97,7 +97,7 @@ fn records_paths_using_file_scope_and_source_ranges() {
       name: "run".to_string(),
       kind: Kind::Function(Function {
         is_virtual: false,
-        visibility: "public".to_string(),
+        visibility: Visibility::Public,
         in_external_namespace: None,
       }),
       range: 30..40,
