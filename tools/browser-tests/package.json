@@ -5,6 +5,6 @@
   },
   "devDependencies": {
     "@playwright/test": "1.52.0",
-    "d3": "7.9.0"
+    "d3": "7.9.2"
   }
 }
