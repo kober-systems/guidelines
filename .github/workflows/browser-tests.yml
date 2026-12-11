@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '26'
       - name: Generate HTML fixture
         run: cargo run --quiet -p ravioli-core --example browser_fixture > browser-tests/generated.html
       - name: Install browser test dependencies
