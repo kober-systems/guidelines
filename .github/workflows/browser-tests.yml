@@ -9,7 +9,7 @@ on:
 jobs:
   browser:
     # Playwright 1.52 supports Ubuntu 24.04; ubuntu-latest can move ahead of it.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     defaults:
       run:
         working-directory: tools
