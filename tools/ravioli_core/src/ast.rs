@@ -138,6 +138,52 @@ impl AST {
     Self { name: name.into(), kind, ..Self::default() }
   }
 
+  pub fn interface(name: impl Into<String>) -> Self {
+    Self::new(name.into(), Kind::Class(Class { is_abstract: true }))
+  }
+
+  pub fn class(name: impl Into<String>) -> Self {
+    Self::new(name.into(), Kind::Class(Class { is_abstract: false }))
+  }
+
+  pub fn function(name: impl Into<String>) -> Self {
+    Self::new(name.into(), Kind::Function(Function {
+      is_virtual: false,
+      visibility: Visibility::Public,
+      in_external_namespace: None,
+    }))
+  }
+
+  pub fn function_signature(name: impl Into<String>) -> Self {
+    Self::new(name.into(), Kind::Function(Function {
+      is_virtual: true,
+      visibility: Visibility::Public,
+      in_external_namespace: None,
+    }))
+  }
+
+  pub fn variable(name: impl Into<String>) -> Self {
+    Self::new(name.into(), Kind::Variable(Variable {
+      is_const: false,
+      visibility: Visibility::Public,
+    }))
+  }
+
+  pub fn type_read(name: impl Into<String>) -> Self {
+    Self::new(name.into(), Kind::Reference(Reference::TypeRead))
+  }
+
+  pub fn file(name: impl Into<String>, content: impl Into<String>) -> Self {
+    let content: String = content.into();
+    let len = content.len();
+    Self::new(name.into(), Kind::File{ content })
+      .range(0..len)
+  }
+
+  pub fn namespace(name: impl Into<String>) -> Self {
+    Self::new(name.into(), Kind::Namespace)
+  }
+
   pub fn child(mut self, child: Self) -> Self {
     self.children.push(child);
     self
@@ -156,6 +202,23 @@ impl AST {
   pub fn instruction(mut self, instruction: LintInstruction) -> Self {
     self.instructions.push(instruction);
     self
+  }
+
+  pub fn private(mut self) -> Result<Self, String> {
+    match &mut self.kind {
+      Kind::Function(function) => function.visibility = Visibility::Private,
+      Kind::Variable(variable) => variable.visibility = Visibility::Private,
+      _ => return Err(format!("{:?} is not a function or variable", self)),
+    }
+    Ok(self)
+  }
+
+  pub fn in_namespace(mut self, namespace: impl Into<String>) -> Result<Self, String> {
+    match &mut self.kind {
+      Kind::Function(function) => function.in_external_namespace = Some(namespace.into()),
+      _ => return Err(format!("{:?} is not a function", self)),
+    }
+    Ok(self)
   }
 
   pub fn get_file_content(&self) -> Result<String, String> {

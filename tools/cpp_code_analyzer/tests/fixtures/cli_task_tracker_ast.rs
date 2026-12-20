@@ -20,14 +20,8 @@ pub fn include_task_ast(fixture: &Path) -> AST {
             content: read_fixture(&fixture, "include/Task.h"),
         },
         children: vec![
-            AST {
-                name: "Task".to_string(),
-                kind: Class(
-                    Class {
-                        is_abstract: false,
-                    },
-                ),
-                children: vec![
+            AST::class("Task")
+              .child(
                     AST {
                         name: "Task".to_string(),
                         kind: Function(
@@ -104,8 +98,8 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 76..146,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                    .child(AST {
                         name: "id".to_string(),
                         kind: Function(
                             Function {
@@ -140,8 +134,8 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         ],
                         range: 150..180,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                    .child(AST {
                         name: "title".to_string(),
                         kind: Function(
                             Function {
@@ -176,8 +170,8 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         ],
                         range: 183..234,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                    .child(AST {
                         name: "completed".to_string(),
                         kind: Function(
                             Function {
@@ -212,8 +206,8 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         ],
                         range: 237..282,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                    .child(AST {
                         name: "complete".to_string(),
                         kind: Function(
                             Function {
@@ -237,8 +231,8 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 285..323,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                    .child(AST {
                         name: "id_".to_string(),
                         kind: Variable(
                             Variable {
@@ -261,8 +255,8 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         ],
                         range: 341..344,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                    .child(AST {
                         name: "title_".to_string(),
                         kind: Variable(
                             Variable {
@@ -285,8 +279,8 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         ],
                         range: 360..366,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                    .child(AST {
                         name: "completed_".to_string(),
                         kind: Variable(
                             Variable {
@@ -309,12 +303,8 @@ pub fn include_task_ast(fixture: &Path) -> AST {
                         ],
                         range: 375..385,
                         instructions: vec![],
-                    },
-                ],
-                dependencies: vec![],
-                range: 52..396,
-                instructions: vec![],
-            },
+                    })
+                .range(52..396)
         ],
         dependencies: vec![
             AST {
@@ -350,168 +340,56 @@ pub fn include_task_repository_ast(fixture: &Path) -> AST {
             content: read_fixture(&fixture, "include/TaskRepository.h"),
         },
         children: vec![
-            AST {
-                name: "TaskRepository".to_string(),
-                kind: Class(
-                    Class {
-                        is_abstract: false,
-                    },
-                ),
-                children: vec![
-                    AST {
-                        name: "~TaskRepository".to_string(),
-                        kind: Function(
-                            Function {
-                                is_virtual: true,
-                                visibility: Visibility::Public,
-                                in_external_namespace: None,
-                            },
-                        ),
-                        children: vec![],
-                        dependencies: vec![],
-                        range: 104..140,
-                        instructions: vec![],
-                    },
-                    AST {
-                        name: "add".to_string(),
-                        kind: Function(
-                            Function {
-                                is_virtual: true,
-                                visibility: Visibility::Public,
-                                in_external_namespace: None,
-                            },
-                        ),
-                        children: vec![
-                            AST {
-                                name: "title".to_string(),
-                                kind: Variable(
-                                    Variable {
-                                        is_const: false,
-                                        visibility: Visibility::Public,
-                                    },
-                                ),
-                                children: vec![],
-                                dependencies: vec![
-                                    AST {
-                                        name: "std::string".to_string(),
-                                        kind: Reference(
-                                            TypeRead,
-                                        ),
-                                        children: vec![],
-                                        dependencies: vec![],
-                                        range: 0..0,
-                                        instructions: vec![],
-                                    },
-                                ],
-                                range: 161..178,
-                                instructions: vec![],
-                            },
-                        ],
-                        dependencies: vec![
-                            AST {
-                                name: "Task".to_string(),
-                                kind: Reference(
-                                    TypeRead,
-                                ),
-                                children: vec![],
-                                dependencies: vec![],
-                                range: 152..156,
-                                instructions: vec![],
-                            },
-                        ],
-                        range: 144..184,
-                        instructions: vec![],
-                    },
-                    AST {
-                        name: "all".to_string(),
-                        kind: Function(
-                            Function {
-                                is_virtual: true,
-                                visibility: Visibility::Public,
-                                in_external_namespace: None,
-                            },
-                        ),
-                        children: vec![],
-                        dependencies: vec![
-                          AST {
-                              name: "std::vector<Task>".to_string(),
-                              kind: Reference(
-                                TypeRead
-                              ),
-                              children: vec![],
-                              dependencies: vec![
-                                AST {
-                                    name: "std::vector".to_string(),
-                                    kind: Reference(
-                                      TypeRead
-                                    ),
-                                    children: vec![],
-                                    dependencies: vec![],
-                                    range: 195..206,
-                                    instructions: vec![],
-                                },
-                                AST {
-                                    name: "Task".to_string(),
-                                    kind: Reference(
-                                      TypeRead
-                                    ),
-                                    children: vec![],
-                                    dependencies: vec![],
-                                    range: 207..211,
-                                    instructions: vec![],
-                                },
-                              ],
-                              range: 195..212,
-                              instructions: vec![],
-                          },
-                        ],
-                        range: 187..229,
-                        instructions: vec![],
-                    },
-                    AST {
-                        name: "complete".to_string(),
-                        kind: Function(
-                            Function {
-                                is_virtual: true,
-                                visibility: Visibility::Public,
-                                in_external_namespace: None,
-                            },
-                        ),
-                        children: vec![
-                            AST {
-                                name: "id".to_string(),
-                                kind: Variable(
-                                    Variable {
-                                        is_const: false,
-                                        visibility: Visibility::Public,
-                                    },
-                                ),
-                                children: vec![],
-                                dependencies: vec![type_read("int", 254..257)],
-                                range: 254..260,
-                                instructions: vec![],
-                            },
-                        ],
-                        dependencies: vec![
-                            AST {
-                                name: "bool".to_string(),
-                                kind: Reference(
-                                    TypeRead,
-                                ),
-                                children: vec![],
-                                dependencies: vec![],
-                                range: 240..244,
-                                instructions: vec![],
-                            },
-                        ],
-                        range: 232..266,
-                        instructions: vec![],
-                    },
-                ],
-                dependencies: vec![],
-                range: 70..268,
-                instructions: vec![],
-            },
+          AST::class("TaskRepository")
+            .child(
+              AST::function_signature("~TaskRepository")
+                .range(104..140)
+            )
+            .child(
+              AST::function_signature("add")
+                .child(
+                  AST::variable("title")
+                    .dependency(
+                      AST::type_read("std::string")
+                    )
+                    .range(161..178)
+                )
+                .dependency(
+                  AST::type_read("Task")
+                    .range(152..156)
+                )
+                .range(144..184)
+            )
+            .child(
+              AST::function_signature("all")
+                .dependency(
+                    AST::type_read("std::vector<Task>")
+                      .range(195..212)
+                      .dependency(
+                        AST::type_read("std::vector")
+                          .range(195..206)
+                      )
+                      .dependency(
+                        AST::type_read("Task")
+                          .range(207..211)
+                      )
+                )
+                .range(187..229)
+            )
+            .child(
+              AST::function_signature("complete")
+                .child(
+                  AST::variable("id")
+                    .dependency(type_read("int", 254..257))
+                    .range(254..260)
+                )
+                .dependency(
+                  AST::type_read("bool")
+                    .range(240..244)
+                )
+                .range(232..266)
+            )
+            .range(70..268)
         ],
         dependencies: vec![
             AST {
@@ -666,67 +544,25 @@ pub fn main_ast(fixture: &Path) -> AST {
             content: read_fixture(&fixture, "src/main.cpp"),
         },
         children: vec![
-            AST {
-                name: "task_storage".to_string(),
-                kind: Variable(
-                    Variable {
-                        is_const: false,
-                        visibility: Visibility::Public,
-                    },
-                ),
-                children: vec![],
-                dependencies: vec![
-                  AST {
-                      name: "TaskStorage".to_string(),
-                      kind: Reference(
-                          TypeRead,
-                      ),
-                      children: vec![],
-                      dependencies: vec![],
-                      range: 141..152,
-                      instructions: vec![],
-                  },
-                ],
-                range: 153..165,
-                instructions: vec![],
-            },
-            AST {
-                name: "main".to_string(),
-                kind: Function(
-                    Function {
-                        is_virtual: false,
-                        visibility: Visibility::Public,
-                        in_external_namespace: None,
-                    },
-                ),
-                children: vec![
-                    AST {
-                        name: "argc".to_string(),
-                        kind: Variable(
-                            Variable {
-                                is_const: false,
-                                visibility: Visibility::Public,
-                            },
-                        ),
-                        children: vec![],
-                        dependencies: vec![type_read("int", 177..180)],
-                        range: 177..185,
-                        instructions: vec![],
-                    },
-                    AST {
-                        name: "argv".to_string(),
-                        kind: Variable(
-                            Variable {
-                                is_const: false,
-                                visibility: Visibility::Public,
-                            },
-                        ),
-                        children: vec![],
-                        dependencies: vec![type_read("char", 187..191)],
-                        range: 187..199,
-                        instructions: vec![],
-                    },
-                    AST {
+            AST::variable("task_storage")
+              .dependency(
+                AST::type_read("TaskStorage")
+                  .range(141..152)
+              )
+              .range(153..165)
+            ,
+            AST::function("main")
+              .child(
+                AST::variable("argc")
+                  .dependency(type_read("int", 177..180))
+                  .range(177..185)
+              )
+              .child(
+                AST::variable("argv")
+                  .dependency(type_read("char", 187..191))
+                  .range(187..199)
+              )
+              .child(AST {
                         name: "argc".to_string(),
                         kind: Reference(
                             Read,
@@ -735,8 +571,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 209..213,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+              .child(AST {
                         name: "std::cerr".to_string(),
                         kind: Reference(
                             Read,
@@ -745,8 +581,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 225..234,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+              .child(AST {
                         name: "command".to_string(),
                         kind: Variable(
                             Variable {
@@ -779,8 +615,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         ],
                         range: 330..337,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "command".to_string(),
                         kind: Reference(
                             Read,
@@ -789,8 +625,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 355..362,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "argc".to_string(),
                         kind: Reference(
                             Read,
@@ -799,8 +635,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 375..379,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "std::cout".to_string(),
                         kind: Reference(
                             Read,
@@ -809,8 +645,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 392..401,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "task_storage".to_string(),
                         kind: Reference(
                             Read,
@@ -852,8 +688,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 417..429,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "command".to_string(),
                         kind: Reference(
                             Read,
@@ -862,8 +698,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 481..488,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "task".to_string(),
                         kind: Variable(
                             Variable {
@@ -886,8 +722,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         ],
                         range: 521..527,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "task_storage".to_string(),
                         kind: Reference(
                             Read,
@@ -907,8 +743,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 530..542,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "std::cout".to_string(),
                         kind: Reference(
                             Read,
@@ -917,8 +753,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 558..567,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "task".to_string(),
                         kind: Reference(
                             Read,
@@ -938,8 +774,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 571..575,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "task".to_string(),
                         kind: Reference(
                             Read,
@@ -959,8 +795,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 593..597,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "task".to_string(),
                         kind: Reference(
                             Read,
@@ -980,8 +816,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 634..638,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "command".to_string(),
                         kind: Reference(
                             Read,
@@ -990,8 +826,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 686..693,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "argc".to_string(),
                         kind: Reference(
                             Read,
@@ -1000,8 +836,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 711..715,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "task_storage".to_string(),
                         kind: Reference(
                             Read,
@@ -1043,8 +879,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 735..747,
                         instructions: vec![],
-                    },
-                    AST {
+                    })
+                .child(AST {
                         name: "std::cerr".to_string(),
                         kind: Reference(
                             Read,
@@ -1053,9 +889,8 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 793..802,
                         instructions: vec![],
-                    },
-                ],
-                dependencies: vec![
+                    })
+                .dependency(
                     AST {
                         name: "int".to_string(),
                         kind: Reference(
@@ -1065,11 +900,9 @@ pub fn main_ast(fixture: &Path) -> AST {
                         dependencies: vec![],
                         range: 168..171,
                         instructions: vec![],
-                    },
-                ],
-                range: 168..840,
-                instructions: vec![],
-            },
+                    }
+                )
+                .range(168..840)
         ],
         dependencies: vec![
             AST {
